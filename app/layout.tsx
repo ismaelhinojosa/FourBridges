@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   description: "Immigration Consultancy",
   other: {
     "business-profile-verification":
-      "a3xxL_tbNAhYb1tFjc1jPsEUymH8qq_-OqpfM-8Ws7Q"
-  }
+      "a3xxL_tbNAhYb1tFjc1jPsEUymH8qq_-OqpfM-8Ws7Q",
+  },
 };
 
 export default function RootLayout({
