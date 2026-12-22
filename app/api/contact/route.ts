@@ -1,67 +1,54 @@
 import nodemailer from "nodemailer";
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT),
-  secure: true,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+const invalid = () => Response.json({ success: false }, { status: 400 });
 
 export async function POST(request: Request) {
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return invalid();
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object") return invalid();
+  const fields = ["name", "email", "subject", "message"];
+  if (fields.some(key => typeof body[key] !== "string" || !body[key].trim())) return invalid();
+  if (body.phone !== undefined && typeof body.phone !== "string") return invalid();
+
+  const name = body.name.trim();
+  const email = body.email.trim();
+  const phone = (body.phone ?? "").trim();
+  const subject = body.subject.trim();
+  const message = body.message.trim();
+  if (
+    name.length > 100 || email.length > 254 || phone.length > 32 ||
+    subject.length > 150 || message.length > 3000 ||
+    /[\r\n]/.test(name + email + subject + phone) ||
+    !/^[^\s@<>,;:"\\]+@[^\s@<>,;:"\\]+\.[^\s@<>,;:"\\]+$/.test(email) ||
+    (phone && !/^(?=.*[0-9])[+0-9 ().-]+$/.test(phone))
+  ) return invalid();
+
+  // Development and tests must never open an SMTP connection.
+  if (process.env.NODE_ENV !== "production") {
+    return Response.json({ success: true, preview: true });
+  }
+
   try {
-    const body = await request.json();
-
-    const {
-      name,
-      email,
-      phone,
-      subject,
-      message,
-    } = body;
-
+    const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_EMAIL } = process.env;
+    if (!SMTP_HOST || !Number(SMTP_PORT) || !SMTP_USER || !SMTP_PASS || !CONTACT_EMAIL) {
+      return Response.json({ success: false }, { status: 503 });
+    }
+    const transporter = nodemailer.createTransport({
+      host: SMTP_HOST, port: Number(SMTP_PORT), secure: true,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
+    });
     await transporter.sendMail({
-      from: process.env.SMTP_USER,
-      to: process.env.CONTACT_EMAIL,
+      from: SMTP_USER,
+      to: CONTACT_EMAIL,
       replyTo: email,
-      subject: `New Contact Request - ${name}`,
-      html: `
-        <h2>New Contact Request</h2>
-
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Subject:</strong> ${subject}</p>
-
-        <hr />
-
-        <p><strong>Message:</strong></p>
-        <p>${message}</p>
-      `,
+      subject: "Four Bridges · " + subject,
+      text: [
+        "Name: " + name, "Email: " + email, "Phone: " + (phone || "—"),
+        "Subject: " + subject, "", message,
+      ].join("\n"),
     });
-
-    return Response.json({
-      success: true,
-      message: "Email sent successfully.",
-    });
-
-  } catch (error) {
-    console.error(error);
-    console.log("SMTP_HOST:", process.env.SMTP_HOST);
-    console.log("SMTP_PORT:", process.env.SMTP_PORT);
-    console.log("SMTP_USER:", process.env.SMTP_USER);
-    console.log("SMTP_PASS exists:", !!process.env.SMTP_PASS);  
-
-    return Response.json(
-      {
-        success: false,
-        message: "Failed to send email.",
-      },
-      {
-        status: 500,
-      }
-    );
+    return Response.json({ success: true });
+  } catch {
+    return Response.json({ success: false }, { status: 502 });
   }
 }

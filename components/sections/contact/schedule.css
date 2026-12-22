@@ -1,0 +1,17 @@
+.fb-sim {margin:20px auto;color:#353e50;background:white;border-radius:20px;border:1px solid #e1d7ec;overflow:hidden}
+.fb-sim summary {cursor:pointer;color:#713894;font-weight:650;padding:16px;background:#faf6fe}
+.fb-schedule {padding:clamp(10px,3vw,22px);font-size:15px}
+.fb-schedule strong {font-size:19px}
+.fb-schedule small {display:block;color:#6b4980;margin:6px 0}
+.fb-schedule p {color:#50586b;font-size:13px;margin:12px 0}
+.fb-schedule h4 {margin:15px 0;font-size:18px}
+.fb-schedule div {display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.fb-schedule button {min-width:0;flex:1 1 105px;padding:8px 6px;min-height:44px;background:white;border:1px solid #dbd3e6;border-radius:12px;color:#593874;font:inherit;font-weight:550;cursor:pointer}
+.fb-schedule button:hover:not(:disabled) {border-color:#70399d;background:#f3eafa;color:#50266b}
+.fb-schedule button[aria-pressed=true],.fb-schedule button.fb-confirm {background:#733d9b;color:white;border-color:#733d9b}
+.fb-schedule button:disabled {opacity:.45;cursor:default}
+.fb-schedule .fb-dates {display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr)) 30px;gap:4px}
+.fb-schedule .fb-dates button {padding:6px 2px;font-size:13px;overflow-wrap:anywhere}
+.fb-schedule .fb-dates button[aria-label] {font-size:23px}
+.fb-schedule .fb-times {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px}
+.fb-schedule button:focus-visible {outline:2px solid #753ca6;outline-offset:2px}

@@ -9,7 +9,7 @@ export default function ContactSection() {
             <Container>
                 <div
                     id="contact-form"
-                    className="grid gap-12 lg:grid-cols-7">
+                    className="scroll-mt-28 grid gap-12 lg:grid-cols-7">
                     <div className="lg:col-span-4">
                         <ContactForm />
                     </div>

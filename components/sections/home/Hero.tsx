@@ -16,7 +16,7 @@ export default function Hero() {
             <h1>{t("title1")} <span>{t("title2")}</span></h1>
             <p className="fb-summary">{t("description")}</p>
             <div className="fb-actions">
-              <Button href="/contact">{t("primaryButton")}</Button>
+              <Button href="/contact#contact-form">{t("primaryButton")}</Button>
               <Button href="/services" variant="secondary">{t("secondaryButton")}</Button>
             </div>
             <a href="#destinations" className="fb-route-link">
