@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 
 import * as Flags from "country-flag-icons/react/3x2";
@@ -29,7 +29,7 @@ export default function CountryCard({
     return (
         <Link
             href={href}
-            className="group block h-full">
+            className="fb-card group block h-full transition-transform duration-300 hover:-translate-y-1">
             <Card className="flex h-full flex-col">
                 <div className="mb-6 flex items-center gap-3">
                     {Flag && (

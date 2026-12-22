@@ -16,7 +16,7 @@ const spacingVariants = {
 };
 
 const backgroundVariants = {
-  default: "bg-[var(--color-background)]",
+  default: "fb-clear bg-[var(--color-background)]",
   surface: "bg-[var(--color-surface)]",
 };
 

@@ -1,106 +1,36 @@
-import {
-  CheckCircle2,
-} from "lucide-react";
-
-import Badge from "@/components/ui/Badge";
+import { ArrowDown, CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-import Heading from "@/components/ui/Heading";
-import Highlight from "@/components/ui/Highlight";
-import Section from "@/components/ui/Section";
-import Text from "@/components/ui/Text";
-import { useTranslations } from "next-intl";
 import HeroCarousel from "@/components/ui/HeroCarousel";
-
-
+import "./hero.css";
 
 export default function Hero() {
   const t = useTranslations("hero");
-  const features = [
-    t("feature1"),
-    t("feature2"),
-    t("feature3"),
-  ];
   return (
-    <Section 
-      spacing="lg"
-      className="bg-[image:">
+    <section className="fb-intro">
       <Container>
-        <div className="grid items-center gap-20 lg:grid-cols-2">
-
-          {/* Left */}
-
-          <div>
-
-            <Badge className="mb-6">
-              {t("badge")}
-            </Badge>
-
-            <Heading
-              level={1}
-              className="max-w-xl"
-            >
-              {t("title1")}{" "}
-              <Highlight>
-                {t("title2")}
-              </Highlight>
-            </Heading>
-
-            <Text
-              variant="body"
-              className="mt-8 max-w-xl"
-            >
-              {t("description")}
-            </Text>
-
-            <div className="mt-10 flex flex-wrap gap-4">
-
-              <Button href="/contact">
-                {t("primaryButton")}
-              </Button>
-
-              <Button
-                href="/services"
-                variant="secondary"
-              >
-                {t("secondaryButton")}
-              </Button>
-
+        <div className="fb-cover">
+          <div className="fb-lead">
+            <p className="fb-kicker">{t("badge")}</p>
+            <h1>{t("title1")} <span>{t("title2")}</span></h1>
+            <p className="fb-summary">{t("description")}</p>
+            <div className="fb-actions">
+              <Button href="/contact">{t("primaryButton")}</Button>
+              <Button href="/services" variant="secondary">{t("secondaryButton")}</Button>
             </div>
-
-            <div className="mt-12 flex flex-wrap gap-6">
-
-              {features.map((feature) => (
-
-                <div
-                  key={feature}
-                  className="flex items-center gap-2 text-sm text-[var(--feature-text)]"
-                >
-                  <CheckCircle2
-                    size={18}
-                    className="text-[var(--color-success)]"
-                  />
-
-                  <span>{feature}</span>
-
-                </div>
-
-              ))}
-
-            </div>
-
+            <a href="#destinations" className="fb-route-link">
+              {t("route")} <ArrowDown size={16} aria-hidden="true" />
+            </a>
           </div>
-
-          {/* Right */}
-
-          <div>
-
-            <HeroCarousel />
-
-          </div>
-
+          <HeroCarousel />
+          <ul className="fb-benefits">
+            {[t("feature1"), t("feature2"), t("feature3")].map(feature => (
+              <li key={feature}><CheckCircle2 size={17} aria-hidden="true" />{feature}</li>
+            ))}
+          </ul>
         </div>
       </Container>
-    </Section>
+    </section>
   );
 }

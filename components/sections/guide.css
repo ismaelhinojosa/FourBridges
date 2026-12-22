@@ -1,0 +1,9 @@
+.fb-journey .fb-guide-toggle {color:#713494;text-align:left;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:.92rem}
+.fb-guide {border:1px solid #e1d7ed;border-radius:16px;padding:16px;background:#faf7fd}
+.fb-guide h4 {font-weight:650;font-size:1rem;color:#353e50}
+.fb-goals {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin-top:12px}
+.fb-journey .fb-goals button {display:flex;justify-content:center;text-align:center;padding:9px;min-height:46px;color:#53386c;background:white;border:1px solid #dcd1e7;border-radius:12px;font-size:.88rem;line-height:1.35}
+.fb-journey .fb-goals button:hover {border-color:#783ca7}
+.fb-journey .fb-goals button[aria-pressed=true] {background:#713799;border-color:#713799;color:white}
+.fb-guide p {margin-top:12px;font-size:.9rem;line-height:1.5;color:#505a6e}
+.fb-journey .fb-action:disabled {opacity:.55;cursor:not-allowed}

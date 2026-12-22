@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 
 interface Props {
@@ -20,7 +20,7 @@ export default function ServiceCard({
     <Link
       href={href}
       className="
-        group
+        fb-card group
         rounded-3xl
         border
         p-8
@@ -28,7 +28,7 @@ export default function ServiceCard({
         transition-all
         duration-300
         hover:-translate-y-2
-        hover: shadow-lg
+        hover:shadow-lg
       "
       style={{
         background: "var(--card-bg)",

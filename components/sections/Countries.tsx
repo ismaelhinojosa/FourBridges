@@ -1,5 +1,5 @@
+import Journey from "./Journey";
 import Container from "@/components/ui/Container";
-import CountryCard from "@/components/ui/CountryCard";
 import Highlight from "@/components/ui/Highlight";
 import Section from "@/components/ui/Section";
 import SectionTitle from "@/components/ui/SectionTitle";
@@ -143,7 +143,7 @@ export default function Countries() {
     a.name.localeCompare(b.name, locale)
     );
   return (
-    <Section>
+    <Section id="destinations">
       <Container>
 
         <div className="mx-auto max-w-3xl text-center">
@@ -157,15 +157,7 @@ export default function Countries() {
           />
         </div>
 
-        <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {sortedCountries.map((country) => (
-            <CountryCard
-              key={country.name}
-              {...country}
-              learnMore={t("learnMore")}
-            />
-          ))}
-        </div>
+        <Journey countries={sortedCountries} />
 
       </Container>
     </Section>
