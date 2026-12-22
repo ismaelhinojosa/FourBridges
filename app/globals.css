@@ -39,8 +39,8 @@
   --transition: all 0.3s ease;
 
   /*Buttons*/
-  --button-primary-bg: #753ca6;
-  --button-primary-hover: #57287f;
+  --button-primary-bg: #c77ef7;
+  --button-primary-hover: #b76dea;
   --button-primary-text: #fff;
 
   --button-secondary-bg: transparent;
@@ -100,7 +100,7 @@
   );
 
   /*Highlight*/
-  --highlight-color: #8140ac;
+  --highlight-color: #c77ef7;
 
   /*Illustrations*/
   --illustration-bg: linear-gradient(
@@ -158,7 +158,7 @@
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  color: #8852b9;
+  color: #c77ef7;
   opacity: .21;
 }
 .fb-pages .fb-clear { background-color: transparent; }
@@ -169,7 +169,7 @@
   bottom: 3px;
   inset-inline: 7%;
   height: 3px;
-  background: radial-gradient(ellipse at center, #ab6aca, transparent 70%) 0 0 / 25% 100% no-repeat;
+  background: radial-gradient(ellipse at center, #c77ef7, transparent 70%) 0 0 / 25% 100% no-repeat;
   animation: fb-glint 6s ease-in-out infinite;
 }
 @keyframes fb-glint {
@@ -207,7 +207,7 @@
   display: inline-flex;
   gap: .6rem;
   align-items: center;
-  color: #693392;
+  color: #d29bf5;
   font-weight: 600;
   cursor: pointer;
   padding-block: .75rem;
@@ -224,7 +224,7 @@
 .fb-map { text-align: center; }
 .fb-map > svg { width: 100%; background: url("/bridges-land.svg") center / contain no-repeat; }
 .fb-map p { margin-top: 1rem; font-size: 1.15rem; font-weight: 600; }
-.fb-pages :focus-visible { outline: 3px solid #713995; outline-offset: 3px; }
+.fb-pages :focus-visible { outline: 3px solid #c77ef7; outline-offset: 3px; }
 @media (max-width: 900px) {
   .fb-journey { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .fb-sky { opacity: .13; }
@@ -241,7 +241,7 @@
 
 .fb-sky {
   opacity: 0.35;
-  color: #8852b9;
+  color: #dcc5f5;
 }
 
 .fb-sky path {
@@ -251,8 +251,8 @@
 
 .fb-sky circle {
   r: 4px;
-  fill: #7938b5;
-  filter: drop-shadow(0 0 4px #b56fea);
+  fill: #c77ef7;
+  filter: drop-shadow(0 0 4px #d29bf5);
 }
 
 @media (max-width: 900px) {
