@@ -7,7 +7,7 @@
 
   /*Accent*/
   --color-accent: #c77ef7;
-  --color-accent-hover: #b76dea;
+  --color-accent-hover: #c77ef7;
   --color-accent-light: #dcc5f5;
   --color-accent-soft: #f6effc;
 
@@ -40,7 +40,7 @@
 
   /*Buttons*/
   --button-primary-bg: #c77ef7;
-  --button-primary-hover: #b76dea;
+  --button-primary-hover: #d29bf5;
   --button-primary-text: #fff;
 
   --button-secondary-bg: transparent;
