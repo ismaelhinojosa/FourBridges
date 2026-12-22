@@ -1,3 +1,4 @@
+import { whatsappNumber, whatsappUrl } from "@/components/whatsapp";
 import {
     Mail,
     Phone,
@@ -34,7 +35,7 @@ export default function ContactInfo() {
                             {t("email")}
                         </h4>
                         <p className="text-[var(--text-secondary)]">
-                            info@fourbridgesassessoria.com
+                            <a className="break-all" href="mailto:info@fourbridgesassessoria.com">info@fourbridgesassessoria.com</a>
                         </p>
                     </div>
                 </div>
@@ -51,7 +52,7 @@ export default function ContactInfo() {
                             {t("whatsapp")}
                         </h4>
                         <p className="text-[var(--text-secondary)]">
-                            +34 631 81 72 42
+                            <a href={whatsappUrl}>+{whatsappNumber}</a>
                         </p>
                     </div>
                 </div>

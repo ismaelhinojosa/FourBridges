@@ -7,13 +7,13 @@ import CTA from "@/components/sections/home/CTA";
 
 export default function Home() {
   return (
-    <main>
+    <>
       <Hero />
       <Services />
       <WhyChooseUs />
       <Countries />
       <Solutions />
       <CTA />
-    </main>
+    </>
   );
 }

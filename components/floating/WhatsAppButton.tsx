@@ -1,27 +1,27 @@
 "use client"
 
-import Link from "next/link";
+import { whatsappUrl } from "@/components/whatsapp";
+import { useTranslations } from "next-intl";
 import { FaWhatsapp } from "react-icons/fa";
 
 
 export default function WhatsAppButton() {
-    const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+    const t = useTranslations("contact");
 
 
     return (
-        <Link
-            href={`https://wa.me/${phone}`}
+        <a
+            href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Chat with us on WhatsApp"
+            aria-label={t("button2")}
             className="
                 fixed
                 bottom-6
                 right-6
                 z-50
                 flex
-                h-16
-                w-16
+                size-12 sm:size-16
                 items-center
                 justify-center
                 rounded-full
@@ -33,7 +33,7 @@ export default function WhatsAppButton() {
                 hover:scale-110
                 hover:shadow-xl">
             <FaWhatsapp size={30}/>
-        </Link>
+        </a>
     );
 }
 

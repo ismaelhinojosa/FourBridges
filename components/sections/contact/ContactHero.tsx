@@ -1,4 +1,5 @@
 "use client"
+import { whatsappUrl } from "@/components/whatsapp";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 import Heading from "@/components/ui/Heading";
@@ -9,8 +10,6 @@ import { FaWhatsapp } from "react-icons/fa";
 
 export default function ContactHero() {
   const t = useTranslations("contact");
-  const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
-  const whatsappUrl = `https://wa.me/${phone}`;
 
   return (
     <Section className="bg-[var(--surface-secondary)]">

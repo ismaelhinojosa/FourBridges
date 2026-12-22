@@ -128,7 +128,7 @@ export default function Navbar() {
       <Container>
         <div className="flex h-20 items-center justify-between">
           {/* Logo */}
-          <Link href="/" onClick={closeMobileMenu}>
+          <Link href="/" onClick={closeMobileMenu} className="fb-logo">
             <Image
               src="/images/img.jpeg"
               alt="Four Bridges Logo"

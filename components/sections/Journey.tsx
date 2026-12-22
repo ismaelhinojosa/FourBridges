@@ -1,0 +1,204 @@
+"use client";
+
+import DestinationGrid from "./DestinationGrid";
+import { useRef, useState } from "react";
+import { guide, services } from "./guide";
+import "./guide.css";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { whatsappUrl } from "@/components/whatsapp";
+import { FaWhatsapp } from "react-icons/fa";
+import { ArrowRight, Copy } from "lucide-react";
+
+type Destination = { code: string; name: string; href: string; visas: string[] };
+
+// Coordinates of representative cities on the equirectangular map.
+const points: Record<string, [number, number]> = {
+  US: [212, 90], CA: [201, 85], BR: [267, 219], PT: [342, 95],
+  ES: [353, 91], FR: [365, 74], IE: [347, 65], GB: [360, 69],
+  IT: [385, 88], DE: [387, 67], AE: [471, 122], AU: [662, 240],
+};
+
+const labels = {
+  es: {
+    title: "Traza tu ruta", origin: "País de partida", destination: "Destino",
+    goal: "Motivo de consulta", more: "Ver destino", prepare: "Preparar consulta por WhatsApp",
+    open: "Abrir WhatsApp", note: "Revisa el mensaje. Tú decides cuándo enviarlo en WhatsApp.",
+    draft: "Mensaje editable", copy: "Copiar mensaje", copied: "Copiado",
+    manual: "Selecciona el texto y cópialo.", other: "Otra consulta", translation: "Traducción de documentos",
+    intro: "Hola, quisiera consultar sobre", question: "¿Qué información necesitan y cuánto cuesta la consulta?",
+  },
+  pt: {
+    title: "Trace sua rota", origin: "País de partida", destination: "Destino",
+    goal: "Motivo da consulta", more: "Ver destino", prepare: "Preparar consulta pelo WhatsApp",
+    open: "Abrir WhatsApp", note: "Revise a mensagem. Você decide quando enviá-la no WhatsApp.",
+    draft: "Mensagem editável", copy: "Copiar mensagem", copied: "Copiado",
+    manual: "Selecione o texto e copie.", other: "Outra consulta", translation: "Tradução de documentos",
+    intro: "Olá, gostaria de saber mais sobre", question: "Quais informações são necessárias e quanto custa a consulta?",
+  },
+  en: {
+    title: "Plan your journey", origin: "Starting country", destination: "Destination",
+    goal: "Topic", more: "Explore destination", prepare: "Prepare WhatsApp enquiry",
+    open: "Open WhatsApp", note: "Review your message. You choose when to send it in WhatsApp.",
+    draft: "Editable message", copy: "Copy message", copied: "Copied",
+    manual: "Select and copy the text.", other: "Other enquiry", translation: "Document translation",
+    intro: "Hello, I would like to ask about", question: "What information do you need and how much is a consultation?",
+  },
+};
+
+export default function Journey({ countries }: { countries: Destination[] }) {
+  const planner = useRef<HTMLDivElement>(null);
+  const locale = useLocale();
+  const t = labels[locale as keyof typeof labels] ?? labels.en;
+  const g = guide[locale as keyof typeof guide] ?? guide.en;
+  const labelsForCountry = useTranslations("countries");
+  const [guided, setGuided] = useState(false);
+  const [goal, setGoal] = useState(-1);
+  const [from, setFrom] = useState("BR");
+  const [to, setTo] = useState("ES");
+  const [topic, setTopic] = useState("");
+  const [draft, setDraft] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const target = countries.find(country => country.code === to)!;
+  const matches = services(goal, target.visas, t.translation, key => labelsForCountry(key));
+  const service = topic || (guided ? matches[0] : target.visas[0]);
+  const origins = [...countries, { code: "BO", name: locale === "pt" ? "Bolívia" : "Bolivia" }];
+  const origin = origins.find(country => country.code === from)!;
+  const [x, y] = from === "BO" ? [228, 205] : points[from];
+  const [endX, endY] = points[to];
+  const distance = Math.hypot(endX - x, endY - y);
+  const duration = Math.min(9, 4 + distance / 65) + "s";
+  const bend = Math.max(32, distance / 3);
+  const vertical = Math.abs(x - endX) < Math.abs(y - endY);
+  const controlX = (x + endX) / 2 + (vertical ? bend : 0);
+  const peak = vertical ? (y + endY) / 2 : Math.max(4, Math.min(y, endY) - bend);
+  const route = `M${x} ${y} Q${controlX} ${peak} ${endX} ${endY}`;
+  function reset() {
+    setDraft(null);
+    setStatus("");
+  }
+  function selectDestination(code: string) {
+    if (code === from) setFrom(to);
+    setTo(code);
+    setTopic("");
+    reset();
+  }
+  function plan(code: string) {
+    if (code !== to) selectDestination(code);
+    planner.current?.focus({ preventScroll: true });
+    planner.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "start",
+    });
+  }
+  return (
+    <>
+    <div ref={planner} tabIndex={-1} aria-label={t.title} role="region" className="fb-journey">
+      <div>
+        <h3>{t.title}</h3>
+        <div className="fb-selects">
+          <label>{t.origin}
+            <select value={from} onChange={event => { setFrom(event.target.value); reset(); }}>
+              {origins.filter(c => c.code !== to).map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+            </select>
+          </label>
+          <label>{t.destination}
+            <select value={to} onChange={event => selectDestination(event.target.value)}>
+              {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+            </select>
+          </label>
+        </div>
+        {draft === null && <button className="fb-guide-toggle" type="button" aria-expanded={guided}
+          onClick={() => { setGuided(!guided); setGoal(-1); setTopic(""); }}>
+          {guided ? g.back : g.start}
+        </button>}
+        {guided ? <div className="fb-guide">
+          <h4>{g.ask}</h4>
+          <div className="fb-goals">
+            {g.options.map((option, index) => (
+              <button type="button" key={option} aria-pressed={goal === index}
+                onClick={() => {
+                  if (goal === index) return;
+                  setGoal(index);
+                  setTopic("");
+                  reset();
+                }}>{option}</button>
+            ))}
+          </div>
+          <div aria-live="polite">
+            {goal >= 0 && (matches.length ? <>
+              <label>{g.related}
+                <select value={service} onChange={event => { setTopic(event.target.value); reset(); }}>
+                  {matches.map(item => <option key={item}>{item}</option>)}
+                </select>
+              </label>
+              <p>{g.note}</p>
+            </> : <p>{g.missing}</p>)}
+          </div>
+        </div> : <label>{t.goal}
+          <select value={topic || target.visas[0]} onChange={event => { setTopic(event.target.value); reset(); }}>
+            {[...target.visas, t.translation, t.other].map(item => <option key={item}>{item}</option>)}
+          </select>
+        </label>}
+        {draft === null && <button type="button" disabled={guided && goal < 0} className="fb-action" onClick={() => {
+          const routeText = origin.name + " → " + target.name;
+          const purpose = guided && !service ? g.summary + " " + g.options[goal].toLocaleLowerCase(locale) + ". " : "";
+          const request = service ? t.intro + " " + service + ". " : "";
+          setDraft(request + purpose + routeText + ". " + (guided ? g.help : t.question));
+          setStatus("");
+        }}><FaWhatsapp size={19} /> {t.prepare}</button>}
+        {draft !== null && <div>
+          <label>{t.draft}
+            <textarea autoFocus rows={5} value={draft} onChange={event => { setDraft(event.target.value); setStatus(""); }} />
+          </label>
+          <small>{t.note}</small>
+          <button type="button" className="fb-guide-toggle" onClick={reset}>{g.choose}</button>
+          {draft.trim() && (
+            <div>
+              <a className="fb-action" target="_blank" rel="noopener noreferrer"
+                href={`${whatsappUrl}?text=${encodeURIComponent(draft.trim())}`}>
+                <FaWhatsapp size={19} /> {t.open}
+              </a>
+            </div>
+          )}
+          <button type="button" className="fb-copy" onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(draft);
+              setStatus(t.copied);
+            } catch {
+              setStatus(t.manual);
+            }
+          }}><Copy size={16} /> {t.copy}</button>
+          <small role="status">{status}</small>
+        </div>}
+      </div>
+      <div className="fb-map">
+        <svg key={route} viewBox="0 0 720 300" aria-hidden="true">
+          <path d={route} fill="none" stroke="#74429f" strokeWidth="2" strokeDasharray="4 5" />
+          <circle cx={x} cy={y} r="5" fill="#584175" />
+          <circle cx={endX} cy={endY} r="11" fill="#ac63eb" opacity=".28" />
+          <circle cx={endX} cy={endY} r="5" fill="#7723ba" />
+          <g className="fb-traveller" opacity="0">
+            <path
+              d="M15 0 Q14 -2 10 -2 L4 -2 -4 -12 -7 -12 -3 -2 -10 -1.5 -13 -5 -15 -5 -13 0 -15 5 -13 5 -10 1.5 -3 2 -7 12 -4 12 4 2 10 2 Q14 2 15 0Z"
+              fill="#7933aa" stroke="white" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke"
+              transform={distance < 45 ? "scale(.75)" : undefined}
+            />
+            <animateMotion
+              path={route} rotate="auto" dur={duration} repeatCount="indefinite"
+              calcMode="linear" keyPoints="0;1;1" keyTimes="0;.85;1"
+            />
+            <animate
+              attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.09;.75;.85;1"
+              dur={duration} repeatCount="indefinite"
+            />
+          </g>
+        </svg>
+        <p aria-live="polite">{origin.name} → {target.name}</p>
+        <Link href={target.href}>{t.more} <ArrowRight size={16} /></Link>
+      </div>
+    </div>
+    <DestinationGrid countries={countries} onPlan={plan} />
+    </>
+  );
+}
