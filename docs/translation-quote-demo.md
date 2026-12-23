@@ -21,3 +21,6 @@ Confirm pricing model, currencies, language/service availability, tax treatment,
 
 ## Vercel Preview without Sanity
 The FourBridges-Demo Preview environment uses `NEXT_PUBLIC_FOURBRIDGES_DEMO=1`. This explicitly disables CMS requests and the Studio route and displays a localized notice on the blog. No Sanity credentials or real data are needed. Do not set this flag in production. Without the flag, the original strict Sanity configuration remains unchanged.
+
+## Local pricing administration
+With the explicit preview flag enabled, open `/es/services/translations/quote/admin` (or the EN/PT equivalents). Edit rates per page/document, minimum charge, urgent fee and available languages. Use the simulator, then save. Only validated demo configuration is written to browser-local storage; it affects the customer quote in the same browser and origin, not other users. Restore defaults and save to reset. No actual administration login, server storage, real requests, word counting, tax or payment processing is implemented. The admin route is unavailable without the demo flag. Per-document counting uses one entry per file, not OCR-based document classification. Minimum is applied before the urgent surcharge. All assumptions must be confirmed before release.

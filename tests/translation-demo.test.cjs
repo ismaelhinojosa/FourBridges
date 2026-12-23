@@ -24,3 +24,22 @@ test("rejects a fake PDF, an empty file, an oversized file and a broken PDF", as
   await assert.rejects(inspectDocument(new File([new Uint8Array(maxFileBytes + 1)], "big.pdf")), { message: "size" });
   await assert.rejects(inspectDocument(new File(["%PDF-1.7 invalid"], "broken.pdf")), { message: "unreadable" });
 });
+
+const { calculateDemoQuote, defaultPricing, parseDemoPricing } = require("../.next/translation-demo-tests/demo-pricing.js");
+test("configurable per-document price, minimum and urgent fee are consistent", () => {
+  const pricing = structuredClone(defaultPricing);
+  pricing.rates.standard = { cents: 1500, unit: "document" };
+  pricing.minimumCents = 4000;
+  pricing.urgencyPercent = 20;
+  assert.deepEqual(calculateDemoQuote(3, 2, "standard", true, pricing), { base: 3000, minimumAdjustment: 1000, subtotal: 4000, surcharge: 800, total: 4800 });
+  assert.equal(calculateDemoQuote(0, 0, "standard", true, pricing).total, 0);
+  assert.deepEqual(parseDemoPricing(pricing), pricing);
+});
+test("rejects malformed, unsafe and unavailable demo rates", () => {
+  for (const patch of [
+    { minimumCents: -1 }, { minimumCents: 2.5 }, { urgencyPercent: 101 }, { urgencyPercent: null },
+    { enabledLanguages: ["es"] }, { enabledLanguages: ["es","es"] }, { enabledLanguages: ["es","xx"] },
+    { rates: { ...defaultPricing.rates, standard: { cents: 0, unit: "page" } } },
+    { rates: { ...defaultPricing.rates, standard: { cents: 500, unit: "word" } } },
+  ]) assert.equal(parseDemoPricing({ ...defaultPricing, ...patch }), null);
+});
