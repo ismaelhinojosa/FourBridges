@@ -1,0 +1,93 @@
+{
+  "title": "Translation quote",
+  "eyebrow": "Translation services",
+  "subtitle": "Select your documents, choose your languages and see an estimated price in four steps.",
+  "backToService": "Back to translations",
+  "demoLabel": "Demo mode.",
+  "demoText": "Use fictional files and details only. Prices are illustrative and no request will be sent.",
+  "progress": "Quote progress",
+  "steps": {
+    "documents": "Documents",
+    "translation": "Translation",
+    "quote": "Quote",
+    "request": "Request"
+  },
+  "headings": {
+    "documents": "Select your documents",
+    "translation": "Configure your translation",
+    "quote": "Review your quote",
+    "request": "Simulate a request"
+  },
+  "descriptions": {
+    "documents": "Add the files you want translated. We will count the pages in your browser.",
+    "translation": "Choose the languages and translation type. Rates are examples only.",
+    "quote": "Review the details before continuing. This amount is illustrative only.",
+    "request": "Try the final step using fictional contact details. No email will be sent."
+  },
+  "drop": "Drag and drop your files here",
+  "formats": "PDF, JPG or PNG · Up to 8 files · 10 MB per file",
+  "browse": "Select files",
+  "reading": "Analyzing…",
+  "useSamples": "Try example documents",
+  "pageCount": "{count, plural, one {# page} other {# pages}}",
+  "remove": "Remove {name}",
+  "errors": {
+    "limit": "You can select up to {max} files.",
+    "size": "Empty file or larger than 10 MB.",
+    "format": "Unsupported format. Use PDF, JPG or PNG.",
+    "unreadable": "Unable to read the document. Check whether it is damaged or protected.",
+    "pages": "The PDF must contain between 1 and 200 pages.",
+    "sameLanguage": "Select two different languages."
+  },
+  "source": "Source language",
+  "target": "Target language",
+  "chooseLanguage": "Select a language",
+  "languages": {
+    "pt": "Portuguese",
+    "es": "Spanish",
+    "en": "English",
+    "fr": "French",
+    "it": "Italian",
+    "de": "German",
+    "ru": "Russian",
+    "ar": "Arabic",
+    "zh": "Mandarin"
+  },
+  "serviceType": "Translation type",
+  "services": {
+    "standard": {
+      "title": "Standard",
+      "description": "General translation."
+    },
+    "certified": {
+      "title": "Certified",
+      "description": "Translation with certification, subject to availability."
+    },
+    "sworn": {
+      "title": "Sworn",
+      "description": "Translation by an authorized professional, subject to availability."
+    }
+  },
+  "perPage": "/ page",
+  "urgent": "Urgent service",
+  "urgentDescription": "Illustrative surcharge of 30%.",
+  "reviewNote": "Actual rates, certifications and delivery times will be confirmed by Four Bridges before an order is placed.",
+  "fillSample": "Fill with sample details",
+  "name": "Fictional name",
+  "email": "Fictional email",
+  "confirmDemo": "I understand this is a simulation and no request will be sent.",
+  "previous": "Back",
+  "continue": "Continue",
+  "simulate": "Simulate request",
+  "summary": "Quote summary",
+  "documents": "Documents",
+  "pages": "Pages",
+  "translation": "Translation",
+  "basePrice": "Base translation",
+  "estimatedTotal": "Estimated total",
+  "demoRate": "Illustrative amount · Non-binding",
+  "localOnly": "Files are analyzed locally. They are not uploaded or stored on a server.",
+  "successTitle": "Simulation complete",
+  "successText": "You have completed the test journey. No order has been received and no email has been sent.",
+  "newQuote": "New simulation"
+}

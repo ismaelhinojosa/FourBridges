@@ -1,0 +1,20 @@
+# Translation quotation prototype
+
+This is a non-production demonstration using invented rates, in EUR. It does not send an actual request, email or file and does not persist contact details. All PDF counting and initial file checks happen in the browser; this is not malware scanning or a substitute for production server validation.
+
+## Try it
+- English: /services/translations/quote
+- Spanish: /es/services/translations/quote
+- Portuguese: /pt/services/translations/quote
+
+Use the example documents or a fictional PDF. Select languages, translation type and urgency. Review the quote, fill the fictional contact details and simulate the request. The confirmation reference is a local demo identifier only.
+
+## Development
+- Install with `npm ci`.
+- Start with `npm run dev` (the site may require its existing public Sanity settings).
+- Run `npm run test:translation-demo` to test pricing and PDF inspection; `npx tsc --noEmit` for project type checking.
+- Demo rates live in `lib/translations/demo-pricing.ts`; localized text is in `messages/{en,es,pt}/translationQuote.json`.
+- The existing two translation service CTAs link to the new route. Do not merge this demo into production.
+
+## Before launch
+Confirm pricing model, currencies, language/service availability, tax treatment, approval flow, deadlines and file retention with Four Bridges. Implement a server-authorized quote engine, private storage, malware screening, authentication, rate limiting, database, notifications and privacy review before accepting real customer documents.

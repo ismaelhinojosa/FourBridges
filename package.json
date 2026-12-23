@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:translation-demo": "tsc --skipLibCheck --target es2022 --module commonjs --moduleResolution node --outDir .next/translation-demo-tests lib/translations/demo-pricing.ts lib/translations/local-document.ts && node --test tests/translation-demo.test.cjs"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.1",
@@ -23,6 +24,7 @@
     "next-intl": "^4.13.2",
     "next-sanity": "^13.3.4",
     "nodemailer": "^9.0.3",
+    "pdf-lib": "1.17.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "^5.7.0",

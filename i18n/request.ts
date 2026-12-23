@@ -30,6 +30,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     internationalServices: (await import(`../messages/${locale}/internationalServices.json`)).default,
     
     translationsPage: (await import(`../messages/${locale}/translationsPage.json`)).default,
+    translationQuote: (await import(`../messages/${locale}/translationQuote.json`)).default,
 
     countriesPage: (await import(`../messages/${locale}/countriesPage.json`)).default,
 

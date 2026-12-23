@@ -1,0 +1,93 @@
+{
+  "title": "Orçamento de tradução",
+  "eyebrow": "Serviços de tradução",
+  "subtitle": "Selecione seus documentos, escolha os idiomas e consulte uma estimativa do preço em quatro etapas.",
+  "backToService": "Voltar para traduções",
+  "demoLabel": "Modo demonstração.",
+  "demoText": "Use apenas arquivos e dados fictícios. Os preços não são reais e nenhuma solicitação será enviada.",
+  "progress": "Progresso do orçamento",
+  "steps": {
+    "documents": "Documentos",
+    "translation": "Tradução",
+    "quote": "Orçamento",
+    "request": "Solicitação"
+  },
+  "headings": {
+    "documents": "Selecione seus documentos",
+    "translation": "Configure a tradução",
+    "quote": "Revise seu orçamento",
+    "request": "Simule uma solicitação"
+  },
+  "descriptions": {
+    "documents": "Adicione os arquivos que deseja traduzir. Detectaremos as páginas no seu navegador.",
+    "translation": "Selecione os idiomas e o tipo de tradução. As tarifas são exemplos.",
+    "quote": "Confira os dados antes de continuar. O valor é meramente ilustrativo.",
+    "request": "Teste a última etapa com dados fictícios. Nenhum e-mail será enviado."
+  },
+  "drop": "Arraste seus arquivos aqui",
+  "formats": "PDF, JPG ou PNG · Até 8 arquivos · 10 MB por arquivo",
+  "browse": "Selecionar arquivos",
+  "reading": "Analisando…",
+  "useSamples": "Testar com documentos de exemplo",
+  "pageCount": "{count, plural, one {# página} other {# páginas}}",
+  "remove": "Remover {name}",
+  "errors": {
+    "limit": "Você pode selecionar até {max} arquivos.",
+    "size": "Arquivo vazio ou maior que 10 MB.",
+    "format": "Formato incompatível. Use PDF, JPG ou PNG.",
+    "unreadable": "Não foi possível ler o documento. Verifique se está danificado ou protegido.",
+    "pages": "O PDF deve conter entre 1 e 200 páginas.",
+    "sameLanguage": "Selecione dois idiomas diferentes."
+  },
+  "source": "Idioma de origem",
+  "target": "Idioma de destino",
+  "chooseLanguage": "Selecione um idioma",
+  "languages": {
+    "pt": "Português",
+    "es": "Espanhol",
+    "en": "Inglês",
+    "fr": "Francês",
+    "it": "Italiano",
+    "de": "Alemão",
+    "ru": "Russo",
+    "ar": "Árabe",
+    "zh": "Mandarim"
+  },
+  "serviceType": "Tipo de tradução",
+  "services": {
+    "standard": {
+      "title": "Padrão",
+      "description": "Tradução geral."
+    },
+    "certified": {
+      "title": "Certificada",
+      "description": "Tradução com certificação, conforme disponibilidade."
+    },
+    "sworn": {
+      "title": "Juramentada",
+      "description": "Tradução por profissional autorizado, conforme disponibilidade."
+    }
+  },
+  "perPage": "/ página",
+  "urgent": "Serviço urgente",
+  "urgentDescription": "Acréscimo fictício de 30%.",
+  "reviewNote": "As tarifas, certificações e prazos reais serão confirmados pela Four Bridges antes da contratação.",
+  "fillSample": "Preencher com dados de exemplo",
+  "name": "Nome fictício",
+  "email": "E-mail fictício",
+  "confirmDemo": "Entendo que esta é uma simulação e que nenhuma solicitação será enviada.",
+  "previous": "Voltar",
+  "continue": "Continuar",
+  "simulate": "Simular solicitação",
+  "summary": "Resumo do orçamento",
+  "documents": "Documentos",
+  "pages": "Páginas",
+  "translation": "Tradução",
+  "basePrice": "Tradução base",
+  "estimatedTotal": "Total estimado",
+  "demoRate": "Valor fictício · Sem compromisso",
+  "localOnly": "Os arquivos são analisados localmente. Não são enviados nem armazenados em um servidor.",
+  "successTitle": "Simulação concluída",
+  "successText": "Você concluiu o percurso de teste. Nenhum pedido foi recebido e nenhum e-mail foi enviado.",
+  "newQuote": "Nova simulação"
+}

@@ -1,0 +1,203 @@
+"use client";
+
+import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileText, Languages, LockKeyhole, UploadCloud, X, Plus, Calculator, Clock3 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import Container from "@/components/ui/Container";
+import { demoRates, getDemoQuote, languages, maxFiles, type Service } from "@/lib/translations/demo-pricing";
+import { inspectDocument, type LocalDocument, type DocumentError } from "@/lib/translations/local-document";
+import styles from "./quote.module.css";
+
+const demoDocs: LocalDocument[] = [
+  { id: "demo-1", name: "Sample-certificate.pdf", size: 54000, pages: 2, kind: "pdf" },
+  { id: "demo-2", name: "Sample-diploma.pdf", size: 67000, pages: 1, kind: "pdf" },
+];
+
+export default function TranslationQuote() {
+  const t = useTranslations("translationQuote");
+  const locale = useLocale();
+  const [step, setStep] = useState(0);
+  const [documents, setDocuments] = useState<LocalDocument[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [drag, setDrag] = useState(false);
+  const [source, setSource] = useState("");
+  const [target, setTarget] = useState("");
+  const [service, setService] = useState<Service>("standard");
+  const [urgent, setUrgent] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [reference, setReference] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const runningRef = useRef(false);
+  const pages = documents.reduce((sum, d) => sum + d.pages, 0);
+  const quote = getDemoQuote(pages, service, urgent);
+  const money = (cents: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);
+  const pairReady = !!source && !!target && source !== target;
+  const ready = step === 0 ? documents.length > 0 && !busy : step === 1 ? pairReady : step === 2 ? pairReady && pages > 0 : confirmed && !!name.trim() && !!email.trim();
+  const steps = ["documents", "translation", "quote", "request"] as const;
+
+  async function addFiles(files: File[]) {
+    if (runningRef.current || files.length === 0) return;
+    runningRef.current = true;
+    setBusy(true);
+    setErrors([]);
+    const available = maxFiles - documents.length;
+    const next: LocalDocument[] = [];
+    const failed: string[] = [];
+    if (files.length > available) failed.push(t("errors.limit", { max: maxFiles }));
+    try {
+      for (const file of files.slice(0, Math.max(0, available))) {
+        try {
+          next.push(await inspectDocument(file));
+        } catch (error) {
+          const key = error instanceof Error && ["size", "format", "unreadable", "pages"].includes(error.message) ? error.message as DocumentError : "unreadable";
+          failed.push(`${file.name}: ${t(`errors.${key}`)}`);
+        }
+      }
+      setDocuments(current => [...current, ...next]);
+      setErrors(failed);
+    } finally {
+      runningRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    void addFiles(files);
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDrag(false);
+    void addFiles(Array.from(event.dataTransfer.files));
+  }
+
+  function go(next: number) {
+    setStep(next);
+    requestAnimationFrame(() => { headingRef.current?.focus({ preventScroll: true }); headingRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" }); });
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!ready || !pairReady || pages < 1 || step !== 3) return;
+    setReference("DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase());
+    setName(""); setEmail(""); setConfirmed(false); setFinished(true);
+  }
+
+  function reset() {
+    setDocuments([]); setErrors([]); setSource(""); setTarget(""); setService("standard"); setUrgent(false);
+    setName(""); setEmail(""); setConfirmed(false); setFinished(false); setReference(""); go(0);
+  }
+
+  return (
+    <section className={styles.root}>
+      <Container>
+        <Link className={styles.backLink} href="/services/translations"><ArrowLeft size={17} />{t("backToService")}</Link>
+        <div className={styles.hero}>
+          <div>
+            <div className={styles.kicker}><Languages size={18}/>{t("eyebrow")}</div>
+            <h1>{t("title")}</h1>
+            <p>{t("subtitle")}</p>
+          </div>
+          <div className={styles.heroIcon} aria-hidden="true"><Languages size={40} strokeWidth={1.5}/></div>
+        </div>
+        <div className={styles.demoNotice}><LockKeyhole size={19}/><span><strong>{t("demoLabel")}</strong> {t("demoText")}</span></div>
+
+        {finished ? (
+          <div className={styles.successCard} role="status">
+            <CheckCircle2 size={54} strokeWidth={1.5}/><h2>{t("successTitle")}</h2><p>{t("successText")}</p>
+            <div className={styles.reference}>{reference}</div>
+            <div className={styles.doneTotal}><span>{t("estimatedTotal")}</span><strong>{money(quote.total)}</strong></div>
+            <button type="button" className={styles.primary} onClick={reset}>{t("newQuote")}</button>
+          </div>
+        ) : (
+          <>
+            <ol className={styles.steps} aria-label={t("progress")}>
+              {steps.map((key, index) => (
+                <li key={key} className={index === step ? styles.activeStep : index < step ? styles.completeStep : ""}>
+                  <button type="button" disabled={index >= step || busy} onClick={() => go(index)} aria-current={index === step ? "step" : undefined}>
+                    <span className={styles.stepNumber}>{index < step ? <Check size={18}/> : index + 1}</span><span>{t(`steps.${key}`)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className={styles.layout}>
+              <form className={styles.panel} onSubmit={submit}>
+                <h2 tabIndex={-1} ref={headingRef}>{t(`headings.${steps[step]}`)}</h2>
+                <p className={styles.description}>{t(`descriptions.${steps[step]}`)}</p>
+                {step === 0 && <>
+                  <div className={`${styles.dropzone} ${drag ? styles.dragging : ""}`} onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
+                    <UploadCloud size={38} strokeWidth={1.5}/>
+                    <strong>{t("drop")}</strong>
+                    <span>{t("formats")}</span>
+                    <input type="file" ref={inputRef} multiple accept=".pdf,.jpg,.jpeg,.png" className={styles.hiddenInput} onChange={onFileChange} aria-label={t("browse")} disabled={busy}/>
+                    <button className={styles.primary} type="button" onClick={() => inputRef.current?.click()} disabled={busy || documents.length >= maxFiles}>{busy ? t("reading") : t("browse")}</button>
+                  </div>
+                  <button type="button" className={styles.sample} disabled={busy || documents.length > maxFiles - 2 || documents.some(d => d.id.startsWith("demo-"))} onClick={() => setDocuments(current => [...current, ...demoDocs])}><Plus size={16}/>{t("useSamples")}</button>
+                  {errors.length > 0 && <ul className={styles.errors} role="alert">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
+                  {documents.length > 0 && <ul className={styles.files}>{documents.map(doc => <li key={doc.id} className={styles.file}>
+                    <div className={styles.fileIcon}><FileText size={22}/></div>
+                    <div className={styles.fileInfo}><strong>{doc.name}</strong><span>{t("pageCount", { count: doc.pages })} · {(doc.size / 1024).toFixed(0)} KB</span></div>
+                    <button type="button" className={styles.remove} disabled={busy} onClick={() => setDocuments(current => current.filter(d => d.id !== doc.id))} aria-label={t("remove", { name: doc.name })}><X size={20}/></button>
+                  </li>)}</ul>}
+                </>}
+                {step === 1 && <>
+                  <div className={styles.fields}>
+                    <label className={styles.field}>{t("source")}<select value={source} onChange={e => setSource(e.target.value)}><option value="">{t("chooseLanguage")}</option>{languages.filter(Boolean).map(lang => <option key={lang} value={lang}>{t(`languages.${lang}`)}</option>)}</select></label>
+                    <label className={styles.field}>{t("target")}<select value={target} onChange={e => setTarget(e.target.value)}><option value="">{t("chooseLanguage")}</option>{languages.filter(Boolean).map(lang => <option key={lang} value={lang} disabled={lang === source}>{t(`languages.${lang}`)}</option>)}</select></label>
+                  </div>
+                  {source && source === target && <p className={styles.errors} role="alert">{t("errors.sameLanguage")}</p>}
+                  <fieldset className={styles.services}>
+                    <legend>{t("serviceType")}</legend>
+                    {(Object.keys(demoRates) as Service[]).map(key => <label key={key} className={`${styles.service} ${service === key ? styles.selectedService : ""}`}><input type="radio" name="service" checked={key === service} onChange={() => setService(key)}/><div><strong>{t(`services.${key}.title`)}</strong><span>{t(`services.${key}.description`)}</span></div><b>{money(demoRates[key])}<small>{t("perPage")}</small></b></label>)}
+                  </fieldset>
+                  <label className={styles.urgent}><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)}/><Clock3 size={20}/><span><strong>{t("urgent")}</strong><small>{t("urgentDescription")}</small></span></label>
+                </>}
+                {step === 2 && <>
+                  <div className={styles.review}>
+                    <div><span>{t("documents")}</span><strong>{documents.length} · {t("pageCount", { count: pages })}</strong></div>
+                    <div><span>{t("source")}</span><strong>{source && t(`languages.${source}`)}</strong></div>
+                    <div><span>{t("target")}</span><strong>{target && t(`languages.${target}`)}</strong></div>
+                    <div><span>{t("serviceType")}</span><strong>{t(`services.${service}.title`)}</strong></div>
+                  </div>
+                  <div className={styles.reviewNote}><Calculator size={23}/><p>{t("reviewNote")}</p></div>
+                </>}
+                {step === 3 && <>
+                  <button type="button" className={styles.sample} onClick={() => { setName("Demo Client"); setEmail("demo@example.com"); }}>{t("fillSample")}</button>
+                  <div className={styles.fields}>
+                    <label className={styles.field}>{t("name")}<input type="text" maxLength={100} value={name} onChange={e => setName(e.target.value)} placeholder="Demo Client" required autoComplete="off"/></label>
+                    <label className={styles.field}>{t("email")}<input type="email" maxLength={150} value={email} onChange={e => setEmail(e.target.value)} placeholder="demo@example.com" required autoComplete="off"/></label>
+                  </div>
+                  <label className={styles.confirm}><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/>{t("confirmDemo")}</label>
+                </>}
+                <div className={styles.actions}>
+                  {step > 0 ? <button type="button" className={styles.secondary} onClick={() => go(step - 1)}><ArrowLeft size={17}/>{t("previous")}</button> : <span/>}
+                  {step < 3 ? <button type="button" className={styles.primary} disabled={!ready} onClick={() => go(step + 1)}>{t("continue")}<ArrowRight size={18}/></button> : <button type="submit" className={styles.primary} disabled={!ready}>{t("simulate")}<ArrowRight size={18}/></button>}
+                </div>
+              </form>
+              <aside className={styles.summary} aria-live="polite">
+                <h2><Calculator size={22}/>{t("summary")}</h2>
+                <dl>
+                  <div><dt>{t("documents")}</dt><dd>{documents.length}</dd></div>
+                  <div><dt>{t("pages")}</dt><dd>{pages}</dd></div>
+                  {pairReady && <div><dt>{t("translation")}</dt><dd>{t(`languages.${source}`)} → {t(`languages.${target}`)}</dd></div>}
+                  <div><dt>{t("basePrice")}</dt><dd>{pairReady ? money(quote.subtotal) : "—"}</dd></div>
+                  {urgent && pairReady && <div><dt>{t("urgent")}</dt><dd>{money(quote.surcharge)}</dd></div>}
+                </dl>
+                <div className={styles.total}><span>{t("estimatedTotal")}</span><strong>{pairReady && pages > 0 ? money(quote.total) : "—"}</strong><small>{t("demoRate")}</small></div>
+                <div className={styles.privacy}><LockKeyhole size={18}/><span>{t("localOnly")}</span></div>
+              </aside>
+            </div>
+          </>
+        )}
+      </Container>
+    </section>
+  );
+}

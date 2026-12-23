@@ -39,7 +39,7 @@ export default function TranslationsHero() {
                         </Text>
 
                         <div className="mt-10 flex flex-wrap gap-4">
-                            <Button href="/contact">
+                            <Button href="/services/translations/quote">
                                 {t("primaryButton")}
                             </Button>
                             <Button href="/contact" variant="secondary">
