@@ -8,6 +8,8 @@
  */
 
 import { NextStudio } from 'next-sanity/studio'
+import { notFound } from 'next/navigation'
+import { sanityDemo } from '../../../sanity/env'
 import config from '../../../sanity.config'
 
 export const dynamic = 'force-static'
@@ -15,5 +17,6 @@ export const dynamic = 'force-static'
 export { metadata, viewport } from 'next-sanity/studio'
 
 export default function StudioPage() {
+  if (sanityDemo) notFound()
   return <NextStudio config={config} />
 }

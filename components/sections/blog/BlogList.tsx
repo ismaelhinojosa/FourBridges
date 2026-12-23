@@ -7,6 +7,13 @@ import BlogCard from "@/components/ui/BlogCard";
 
 import { getBlogPosts } from "@/lib/sanity";
 import { urlFor } from "@/sanity/lib/image";
+import { sanityDemo } from "@/sanity/env";
+
+const demoNotices = {
+  es: "En esta versión de prueba, el contenido de Sanity está desactivado.",
+  pt: "Nesta versão de demonstração, o conteúdo do Sanity está desativado.",
+  en: "Sanity content is disabled in this demo version.",
+} as const;
 
 interface BlogListProps {
   locale: string;
@@ -49,6 +56,12 @@ export default async function BlogList({
             subtitle={t("latestSubtitle")}
           />
         </div>
+
+        {sanityDemo && (
+          <p className="mt-8 text-center text-[var(--color-secondary)]">
+            {demoNotices[locale as keyof typeof demoNotices] ?? demoNotices.en}
+          </p>
+        )}
 
         <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
 

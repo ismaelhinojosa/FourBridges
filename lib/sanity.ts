@@ -1,9 +1,12 @@
 import { client } from "@/sanity/lib/client";
+import { sanityDemo } from "@/sanity/env";
 
 export async function getBlogPost(
   slug: string,
   language: string
 ) {
+  if (sanityDemo) return null;
+
   const query = `*[
     _type == "post"
     && language == $language
@@ -42,6 +45,8 @@ export async function getBlogPost(
 }
 
 export async function getBlogPosts(language: string) {
+  if (sanityDemo) return [];
+
   const query = `*[
     _type == "post"
     && language == $language

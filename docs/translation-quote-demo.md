@@ -18,3 +18,6 @@ Use the example documents or a fictional PDF. Select languages, translation type
 
 ## Before launch
 Confirm pricing model, currencies, language/service availability, tax treatment, approval flow, deadlines and file retention with Four Bridges. Implement a server-authorized quote engine, private storage, malware screening, authentication, rate limiting, database, notifications and privacy review before accepting real customer documents.
+
+## Vercel Preview without Sanity
+The FourBridges-Demo Preview environment uses `NEXT_PUBLIC_FOURBRIDGES_DEMO=1`. This explicitly disables CMS requests and the Studio route and displays a localized notice on the blog. No Sanity credentials or real data are needed. Do not set this flag in production. Without the flag, the original strict Sanity configuration remains unchanged.
