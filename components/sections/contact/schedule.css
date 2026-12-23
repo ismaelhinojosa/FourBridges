@@ -15,3 +15,25 @@
 .fb-schedule .fb-dates button[aria-label] {font-size:23px}
 .fb-schedule .fb-times {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px}
 .fb-schedule button:focus-visible {outline:2px solid #753ca6;outline-offset:2px}
+
+.fb-flow-steps {display:grid;gap:8px;list-style:none;padding:0;margin:14px 0}
+.fb-flow-steps li {display:flex;align-items:center;gap:9px;color:#666274;font-size:14px}
+.fb-flow-steps li::before {content:"";flex:none;width:12px;height:12px;border:1px solid #cfc4da;border-radius:100%}
+.fb-flow-steps li[data-complete=true] {color:#624084;font-weight:600}
+.fb-flow-steps li[data-complete=true]::before {background:#74429c;border:3px solid #e8def3}
+.fb-schedule button.fb-confirm:hover:not(:disabled) {background:#58257a;color:white}
+
+.fb-reservation-select {display:block;width:100%;margin-top:14px;padding:12px;border:1px solid #dbd3e6;color:#353e50;background:white;border-radius:12px;font:inherit}
+.fb-reservation-select:focus-visible {outline:2px solid #753ca6;outline-offset:2px}
+.fb-schedule .fb-meet-link{display:inline-flex;align-items:center;margin-top:12px;padding:10px 16px;border-radius:12px;background:#733d9b;color:white;font-weight:600;text-decoration:none}
+.fb-schedule .fb-meet-link:focus-visible{outline:2px solid #753ca6;outline-offset:3px}
+
+.fb-mail-inbox{margin-top:20px;padding:14px;border:1px solid #e1d7ec;border-radius:14px;background:#faf7fd;min-width:0}
+.fb-mail-inbox strong{font-size:16px}
+.fb-mail-message{margin-top:10px;border:1px solid #e1d7ec;border-radius:12px;background:white;padding:10px;overflow-wrap:anywhere}
+.fb-mail-message summary{padding:5px;background:transparent;font-size:13px;font-weight:600}
+.fb-mail-message pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px;color:#434353;margin:10px 0}
+.fb-mail-message button{display:block;width:100%;margin-top:10px}
+.fb-mail-inbox>button{width:100%}
+.fb-mail-inbox .fb-meet-link{font-size:13px;margin:6px 0}
+.fb-schedule div[hidden]{display:none}
