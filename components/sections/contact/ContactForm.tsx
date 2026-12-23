@@ -49,7 +49,7 @@ const fields = [
   ["name", "text", 100, "name"], ["email", "email", 254, "email"],
   ["phone", "tel", 32, "tel"], ["subject", "text", 150, "off"],
 ] as const;
-const style = "mt-2 block w-full rounded-2xl border border-[#cdc7d5] bg-white px-4 py-3 font-normal focus:outline-2 focus:outline-[#753ca6]";
+const style = "fb-contact-input mt-2 block w-full rounded-2xl border px-4 py-3 font-normal";
 const preview = process.env.NODE_ENV === "development";
 
 type ContactProps = {
@@ -159,11 +159,11 @@ export default function ContactForm({
 
   const failed = result === "invalid" || result === "error" || result === "conflict" || result==="captcha" || result==="rate" || result==="contactUncertain";
   return (
-    <Card>
+    <Card className="fb-contact-card">
       <Heading level={3}>{c.title}</Heading>
-      <p className="mt-4 text-slate-700">{c.info}</p>
-      {preview && <p className="mt-4 rounded-xl bg-purple-50 p-3 text-purple-900">{c.preview}</p>}
-      {production&&publicBooking?.stage==="staging"&&<p className="mt-4 rounded-xl bg-purple-50 p-3 text-purple-900">{bookingCopy.staging}</p>}
+      <p className="fb-contact-muted mt-4">{c.info}</p>
+      {preview && <p className="fb-contact-note mt-4 rounded-xl p-3">{c.preview}</p>}
+      {production&&publicBooking?.stage==="staging"&&<p className="fb-contact-note mt-4 rounded-xl p-3">{bookingCopy.staging}</p>}
       {scheduleEnabled && <details className="fb-sim">
         <summary>{preview?(locale === "es" ? "Probar calendario de citas" : locale === "pt" ? "Testar calendário de consultas" : "Try appointment calendar"):bookingCopy.calendar}</summary>
         <div inert={loading} ref={calendar} className="fb-schedule" />
@@ -184,21 +184,21 @@ export default function ContactForm({
               defaultValue={initialMessage} onChange={event => onMessageEdit?.(event.currentTarget.value)}
               placeholder={t("messagePlaceholder")} className={style} />
           </label>
-          {production&&slot&&<p className="text-sm text-slate-600 sm:col-span-2">{bookingCopy.privacy}</p>}
-          {scheduleEnabled && slot && <p className="rounded-xl bg-purple-50 p-3 text-sm text-purple-950 sm:col-span-2">
+          {production&&slot&&<p className="fb-contact-muted text-sm sm:col-span-2">{bookingCopy.privacy}</p>}
+          {scheduleEnabled && slot && <p className="fb-contact-note rounded-xl p-3 text-sm sm:col-span-2">
             {c.includes} · {slot.label}
           </p>}
           {production&&slot&&<div className="min-w-0 overflow-hidden sm:col-span-2">
-            <p className="mb-2 text-sm text-slate-700">{challenge.failed?bookingCopy.captchaError:bookingCopy.captcha}</p>
+            <p className="fb-contact-muted mb-2 text-sm">{challenge.failed?bookingCopy.captchaError:bookingCopy.captcha}</p>
             <div ref={challenge.root} />
-            {challenge.failed&&<button type="button" onClick={challenge.retry} className="mt-2 text-purple-800 underline">{bookingCopy.retry}</button>}
+            {challenge.failed&&<button type="button" onClick={challenge.retry} className="fb-contact-link mt-2 underline">{bookingCopy.retry}</button>}
           </div>}
-          <button type="submit" className="w-fit rounded-full bg-[#753ca6] px-6 py-3 font-medium text-white hover:bg-[#57287f] disabled:opacity-60 sm:col-span-2">
+          <button type="submit" className="fb-contact-primary w-fit rounded-full px-6 py-3 font-semibold disabled:opacity-60 sm:col-span-2">
             {loading ? t("sending") : preview ? c.run : t("submit")}
           </button>
         </fieldset>
         <div role="status" aria-live="polite">
-          {result && <p className={failed ? "mt-4 rounded-xl bg-red-50 p-4 text-red-800" : "mt-4 rounded-xl bg-green-50 p-4 text-green-900"}>
+          {result && <p className="fb-contact-result mt-4 rounded-xl p-4" data-error={failed}>
             {result === "error" ? t("error") : result === "received" ? bookingCopy.received : result === "captcha" ? bookingCopy.captcha : result === "rate" ? bookingCopy.rate : result === "done" && slot ? c.checked + " · " + slot.label : c[result]}
           </p>}
         </div>

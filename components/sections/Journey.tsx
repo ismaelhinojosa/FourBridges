@@ -250,11 +250,11 @@ export default function Journey({ countries }: { countries: Destination[] }) {
       </div>
     </div>
     <dialog ref={dialog} aria-label={t.mail} onClose={() => setEmailOpen(false)}
-      className="m-auto max-h-[90dvh] w-[min(94vw,700px)] overflow-y-auto overscroll-contain rounded-3xl bg-white text-slate-800 shadow-xl backdrop:bg-slate-950/50">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-2">
+      className="fb-consultation-dialog m-auto max-h-[90dvh] w-[min(94vw,700px)] overflow-y-auto overscroll-contain rounded-3xl shadow-xl">
+      <div className="fb-dialog-header sticky top-0 z-10 flex items-center justify-between border-b px-5 py-2">
         <span className="font-semibold">{t.mail}</span>
         <button type="button" onClick={() => dialog.current?.close()} aria-label={t.close}
-          className="grid size-11 place-items-center rounded-full text-purple-900 hover:bg-purple-50">
+          className="fb-dialog-close grid size-11 place-items-center rounded-full">
           <X size={20} aria-hidden="true" />
         </button>
       </div>
