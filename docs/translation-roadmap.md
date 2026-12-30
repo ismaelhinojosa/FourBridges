@@ -1,0 +1,41 @@
+# Four Bridges — translation and apostille delivery plan
+**Working scope:** feature/translation-quote, separate protected Vercel preview. Never promote preview or process real customer data until the gates below are satisfied.
+
+## Roadmap and status
+| Phase | Deliverable | Status |
+| --- | --- | --- |
+| 1 | Multilingual quotation/local file inspection, reference EUR/USD/BRL rates and draft | Preview implemented |
+| 2 | Server recomputation of preview quote; input validation; independent apostille; simulated pricing configuration | Preview implemented |
+| 3 | Private Google OAuth foundation, verified exact email allowlist, short server-checked sessions | Implemented but disabled; real OAuth test, MFA, durable sessions and audit trail pending |
+| 4 | Request workbench: search, status, document review, payment review, customer follow-up, simulated refund, delivery and activity | Preview implemented with synthetic fixtures only |
+| 5 | Security hardening and dependency remediation (mandatory release gate) | Pending — see below |
+| 6 | Persistent data model, private file quarantine and scanning, restricted staff access, retention/deletion, verified customer identity | Pending |
+| 7 | Payment integrations (provider availability confirmed first), reconciliation, quote adjustment workflow, refund approval, notifications and secure delivery | Pending |
+| 8 | Acceptance testing with Julia using synthetic data, privacy/terms review, production readiness and explicit release approval | Pending |
+
+## Mandatory security gate: dependency findings recorded 30 Dec 2026
+Previous preview audit: `npm audit --omit=dev --json` reported 40 affected dependency packages: 3 critical, 19 high, 18 moderate. Critical findings were in Next.js 16.2.10, cross-spawn 7.0.6 and Vite 7.3.6. A comparison of the affected dependency nodes showed the same versions before and after the OAuth change. This is a package-level advisory snapshot, **not** evidence that each vulnerability is reachable or exploitable; repeat the audit at remediation time.
+- [ ] Inventory affected package versions, advisories, reachability and production impact, and prioritize critical/high items (including Next.js).
+- [ ] Upgrade to supported patched versions through a separate tested change; review dependency graph and lockfile, avoid forced major-version upgrades, and retest quoting, locale routing, OAuth, preview gating and existing booking flow.
+- [ ] Rerun production and development dependency scans. Resolve applicable critical/high findings; formally document any non-applicable or accepted residual advisory with owner, mitigation and review deadline. No unreviewed critical or high findings at release.
+- [ ] Establish CI dependency scanning and release checks. Record audit results and regression tests in the release evidence.
+- [ ] Review against OWASP ASVS 5.0 (target Level 2 appropriate for sensitive documents, subject to risk review): https://asvs.owasp.org/
+- [ ] Verify non-public storage, upload limits, actual format validation, private quarantine/scanning and isolated parsing: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+- [ ] Enforce staff MFA, durable revocable sessions with idle/absolute timeout, least-privilege roles, CSRF, per-order and per-file access control, distributed rate limits, secure logging with redaction, and incident/backup/deletion testing.
+- [ ] Validate payments by provider/webhook signature and bank status, currency/amount/order matching, idempotency, duplicate events, refund and difference approvals, and authorization on server. Never authorize work from screenshots or client totals.
+- [ ] Privacy review (applicable LGPD/GDPR obligations with business/legal owners), six-month retention from receipt, audit trails and deletion of all copies where required. No real files or payments until complete.
+
+## Decisions from Julia
+- Apostille may be ordered independently. Exact procedure for physical originals remains open.
+- Translation of texts under 30 pages: 7 business days. Other service/delivery cases must follow confirmed terms; do not infer apostille transit or turnaround.
+- Confirmed prices include taxes. Standard/certified €20 or US$20 or R$100/page; sworn €40 or US$40 or R$200/page; apostille €30 or US$30 or R$160/document.
+- Urgency surcharge not yet confirmed; do not approve or take payment automatically for urgent requests.
+- Any price adjustment or refund is discussed directly with the customer; e.g., unsuitable documents. Do not autonomously charge differences or transfer refunds.
+- Pix, Zelle and bank transfer: automatic verification if feasible, manual verification otherwise. Confirm provider, country, currency, fees and reconciliation before integration.
+- Retention: six months from document receipt.
+- Preview limits: PDF/JPG/PNG only; 10 files, 15 MiB each, 50 MiB total. Confirm DOC/DOCX handling, limits and alternate secure submission channel.
+- Confirm administrator identities, Google OAuth ownership, security controls, storage/data location, payment account ownership and pricing of urgent work before activation.
+
+## Request workbench demonstration
+Routes `/admin/demo`, `/es/admin/demo`, `/pt/admin/demo` are accessible only when the explicit demo flag is enabled and not in Vercel production. All eight orders are fixed examples; the state and activity timeline exist only in component memory and reset on reload. No data leaves the component; no real messages, documents, payments, refunds or persistent records. This is separate from the Google OAuth-protected administrative route.
+States: received → review → confirmed → working → ready → delivered, with customer follow-up and cancellation branches. Payment status is independent. A simulated paid unsuitable document can only be cancelled after simulated refund review and completion. Documents must be verified and payment verified before work begins; unresolved urgency blocks quote confirmation/payment. The approved price is only a reference demo calculation, not actual payment authorization. Changes in real data/operations will need an authenticated transactional server model, versioned quotes, authoritative payment state and an auditable event record. Record differences and partial refunds explicitly once Julia confirms the process.

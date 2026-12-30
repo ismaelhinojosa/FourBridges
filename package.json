@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:translation-demo": "tsc --skipLibCheck --target es2022 --module commonjs --moduleResolution node --outDir .next/translation-demo-tests lib/translations/demo-pricing.ts lib/translations/local-document.ts && node --test tests/translation-demo.test.cjs",
-    "test:admin": "tsc --skipLibCheck --target es2022 --module node16 --moduleResolution node16 --types node --outDir .next/admin-tests lib/admin/access-policy.ts && node --test tests/admin-access.test.cjs"
+    "test:admin": "tsc --skipLibCheck --target es2022 --module node16 --moduleResolution node16 --types node --outDir .next/admin-tests lib/admin/access-policy.ts && node --test tests/admin-access.test.cjs",
+    "test:admin-workflow": "tsc --skipLibCheck --target es2022 --module node16 --moduleResolution node16 --types node --outDir .next/admin-workflow-tests --rootDir lib lib/admin/demo-workflow.ts && node --test tests/admin-workflow.test.cjs"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.1",

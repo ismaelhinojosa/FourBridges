@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { adminAccess, getAdminSession } from "@/lib/admin/auth";
 import { adminLocale, adminPath } from "@/lib/admin/access-policy";
+import { demoWorkflowEnabled } from "@/lib/admin/demo-workflow";
 import { currencies, defaults } from "@/lib/translations/demo-pricing";
 import AdminButton from "./AdminButton";
 import Container from "@/components/ui/Container";
@@ -25,6 +26,8 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
   const error = (await searchParams).error;
   const path = adminPath(locale);
   const demo = process.env.NEXT_PUBLIC_FOURBRIDGES_DEMO === "1";
+  const workflowDemo = demoWorkflowEnabled(process.env);
+  const workflowLabel = locale === "es" ? "Simulador de gestión de solicitudes" : locale === "pt" ? "Simulador de gestão de solicitações" : "Request management simulator";
   return <section className={styles.root}><Container>
     <div className={styles.hero}><div><h1>{session ? t.dashboard : t.title}</h1><p>{t.subtitle}</p></div></div>
     <div className={styles.panel} style={{ maxWidth: session ? "100%" : 570, margin: "1.5rem auto" }}>
@@ -49,6 +52,7 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
         {error && <p role="alert" className={styles.demoNotice}>{t.fail}</p>}
         <AdminButton locale={locale} label={t.login} error={t.fail} disabled={!configured} returnPath={path} />
       </>}
+      {workflowDemo && <p style={{ marginTop: "1.5rem" }}><a className={styles.primary} href={path + "/demo"}>{workflowLabel} →</a></p>}
       {demo && <p style={{ marginTop: "1.5rem" }}><a className={styles.backLink} href={path.replace(/\/admin$/, "") + "/services/translations/quote/admin"}>{t.demo} →</a></p>}
     </div>
   </Container></section>;

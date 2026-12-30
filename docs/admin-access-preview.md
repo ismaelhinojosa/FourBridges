@@ -25,3 +25,6 @@ Better Auth manages Google OAuth with authorization-code/PKCE, state and Google 
 - Preserve the production site; the preview flag and reference prices are not authorization for real checkout.
 
 Run `npm run test:admin` for the access policy tests.
+
+## Master roadmap
+See [translation-roadmap.md](translation-roadmap.md) for the tracked dependency remediation and all release gates.

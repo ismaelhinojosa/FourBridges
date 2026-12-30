@@ -1,0 +1,87 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { initialOrders, availableActions, applyAction, changeDocument, orderAmount, orderMode, demoWorkflowEnabled, reviewComplete } = require("../.next/admin-workflow-tests/admin/demo-workflow.js");
+const fresh = index => initialOrders()[index];
+test("demo requires explicit flag and is disabled in production", () => {
+  assert.equal(demoWorkflowEnabled({}),false);
+  assert.equal(demoWorkflowEnabled({NEXT_PUBLIC_FOURBRIDGES_DEMO:"1",VERCEL_ENV:"production"}),false);
+  assert.equal(demoWorkflowEnabled({NEXT_PUBLIC_FOURBRIDGES_DEMO:"1",VERCEL_ENV:"preview"}),true);
+});
+test("eight independent fictional orders and accurate reference prices", () => {
+  const orders = initialOrders();
+  assert.equal(orders.length,8);
+  assert.equal(new Set(orders.map(o=>o.id)).size,8);
+  assert.equal(orderAmount(orders[0]),6000);
+  assert.equal(orderAmount(orders[1]),32000);
+  assert.equal(orderAmount(orders[3]),11000);
+  assert.equal(orderMode(orders[0]),"translation");
+  assert.equal(orderMode(orders[1]),"apostille");
+  assert.equal(orderMode(orders[3]),"both");
+});
+test("complete request lifecycle requires document review, confirmed quote and verification", () => {
+  let order=fresh(0);
+  assert.equal(applyAction(order,"deliver"),order);
+  order=applyAction(order,"start_review");
+  assert.equal(order.stage,"review");
+  assert.equal(applyAction(order,"confirm_quote"),order);
+  order=changeDocument(order,0,"valid");
+  assert.equal(applyAction(order,"confirm_quote"),order);
+  order=changeDocument(order,1,"valid");
+  assert.equal(reviewComplete(order),true);
+  order=applyAction(order,"confirm_quote");
+  assert.equal(order.stage,"confirmed");
+  assert.equal(applyAction(order,"start_work"),order);
+  assert.equal(applyAction(order,"verify_payment"),order);
+  order=applyAction(order,"record_payment");
+  assert.equal(order.payment,"verification");
+  assert.equal(applyAction(order,"start_work"),order);
+  order=applyAction(order,"verify_payment");
+  order=applyAction(order,"start_work");
+  assert.equal(order.stage,"working");
+  assert.equal(applyAction(order,"deliver"),order);
+  order=applyAction(order,"mark_ready");
+  order=applyAction(order,"deliver");
+  assert.equal(order.stage,"delivered");
+  assert.equal(availableActions(order).length,0);
+});
+test("urgent price unresolved prevents approval and payment", () => {
+  let order=applyAction(fresh(6),"start_review");
+  order=changeDocument(order,0,"valid");
+  assert.equal(reviewComplete(order),false);
+  for (const action of ["confirm_quote","record_payment","verify_payment","start_work"]) assert.equal(applyAction(order,action),order);
+  assert.equal(applyAction(order,"ask_customer").stage,"customer");
+});
+test("physical original remains a review blocker; corrected docs must be reviewed again", () => {
+  let order=fresh(1);
+  assert.equal(applyAction(order,"confirm_quote"),order);
+  order=applyAction(order,"ask_customer");
+  order=applyAction(order,"review_again");
+  assert.equal(order.stage,"review");
+  assert.equal(order.documents[1].review,"pending");
+  assert.equal(applyAction(order,"confirm_quote"),order);
+  order=changeDocument(order,1,"valid");
+  assert.equal(applyAction(order,"confirm_quote").stage,"confirmed");
+});
+test("paid unsuitable document requires separate simulated refund review before cancellation", () => {
+  let order=fresh(2);
+  assert.equal(applyAction(order,"cancel"),order);
+  order=applyAction(order,"request_refund");
+  assert.equal(order.payment,"refund_pending");
+  assert.equal(applyAction(order,"cancel"),order);
+  assert.equal(applyAction(order,"review_again"),order);
+  order=applyAction(order,"finish_refund");
+  assert.equal(order.payment,"refunded");
+  order=applyAction(order,"cancel");
+  assert.equal(order.stage,"cancelled");
+  assert.deepEqual(availableActions(order),[]);
+});
+test("invalid document changes and actions cannot alter stages or histories", () => {
+  const received=fresh(0);
+  assert.equal(changeDocument(received,0,"valid"),received);
+  const review=applyAction(received,"start_review");
+  assert.equal(changeDocument(review,0,"original_required"),review);
+  assert.equal(changeDocument(review,99,"valid"),review);
+  assert.equal(changeDocument(review,0,"invalid"),review);
+  assert.equal(applyAction(review,"fake"),review);
+  assert.equal(fresh(0).stage,"received");
+});
