@@ -9,3 +9,7 @@ Prices use independent EUR/USD/BRL tables in browser storage v2. Each file repre
 - Verify provider signatures and bank status, match amount, currency and order before fulfillment. Test duplicate and replayed events, mismatch and refund scenarios. Screenshots are not proof.
 - Exclude personal data from logs and analytics. Define LGPD handling and retention for each copy. Test deletion six months after receipt including Drive trash and external provider copies.
 These are pending controls, not a compliance assessment. No payment, mail, Drive or real upload integration.
+
+## Optional server comparison
+On review, the comparison button posts only mode, service, currency, urgency, page counts and apostille count to /api/translation-estimate. No contact information, names, document IDs or bytes. Browser overrides are never used by the endpoint. Input counts are unverified, so this is not payment authorization. Only enabled in preview with the demo flag. Perimeter rate limits, authentication for privileged actions and server-side file inspection remain production gates.
+Run the compile command in tests/estimate-api.test.cjs then node --test tests/estimate-api.test.cjs.

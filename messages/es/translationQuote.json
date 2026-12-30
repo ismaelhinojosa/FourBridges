@@ -141,5 +141,10 @@
   "seven": "7 días hábiles",
   "ten": "10 días hábiles",
   "fifteen": "15 días hábiles",
-  "requestUrgent": "Recargo urgente pendiente, excluido del total."
+  "requestUrgent": "Recargo urgente pendiente, excluido del total.",
+  "checkRates": "Comparar con tarifas de Four Bridges",
+  "checkNotice": "Solo se envían el servicio, la moneda, la urgencia, las páginas por archivo y la cantidad de apostillas. El servidor no comprueba el contenido de los archivos.",
+  "checkFailed": "No se pudo comparar. Inténtalo de nuevo.",
+  "matchRate": "El importe coincide con la estimación del servidor.",
+  "differentRate": "Tu simulación local difiere. El servidor estima"
 }

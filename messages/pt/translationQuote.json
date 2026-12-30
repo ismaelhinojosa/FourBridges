@@ -141,5 +141,10 @@
   "seven": "7 dias úteis",
   "ten": "10 dias úteis",
   "fifteen": "15 dias úteis",
-  "requestUrgent": "Taxa de urgência pendente, fora do total."
+  "requestUrgent": "Taxa de urgência pendente, fora do total.",
+  "checkRates": "Comparar com as tarifas da Four Bridges",
+  "checkNotice": "Enviamos apenas serviço, moeda, urgência, páginas por arquivo e número de apostilas. O servidor não verifica os arquivos.",
+  "checkFailed": "Não foi possível comparar. Tente novamente.",
+  "matchRate": "O valor coincide com a estimativa do servidor.",
+  "differentRate": "A simulação local é diferente. Estimativa do servidor"
 }

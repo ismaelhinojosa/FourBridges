@@ -141,5 +141,10 @@
   "seven": "7 business days",
   "ten": "10 business days",
   "fifteen": "15 business days",
-  "requestUrgent": "Urgency fee pending and excluded from total."
+  "requestUrgent": "Urgency fee pending and excluded from total.",
+  "checkRates": "Compare with Four Bridges rates",
+  "checkNotice": "Only service, currency, urgency, page counts per file and apostille count are sent. The server does not inspect files.",
+  "checkFailed": "Could not compare. Please retry.",
+  "matchRate": "The amount matches the server estimate.",
+  "differentRate": "Your local simulation differs. Server estimate"
 }

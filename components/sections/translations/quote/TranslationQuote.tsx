@@ -93,7 +93,30 @@ export default function TranslationQuote() {
     void addFiles(Array.from(event.dataTransfer.files));
   }
 
+  const [comparison,setComparison] = useState<number | null>(null);
+  const [failedCheck,setFailedCheck] = useState(false);
+  async function checkRates() {
+    setBusy(true);
+    setFailedCheck(false);
+    setComparison(null);
+    try {
+      const response = await fetch("/api/translation-estimate", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        referrerPolicy:"no-referrer", signal:AbortSignal.timeout(10000),
+        body: JSON.stringify({mode,currency,service:translating ? service : null,
+          pages:documents.map(d=>d.pages),urgent:translating && urgent,apostilles:marked.length}),
+      });
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (result.currency!==currency || result.estimateOnly!==true || !Number.isSafeInteger(result.total)) throw new Error();
+      setComparison(result.total);
+    } catch { setFailedCheck(true); }
+    finally { setBusy(false); }
+  }
+
   function go(next: number) {
+    setComparison(null);
+    setFailedCheck(false);
     setStep(next);
     requestAnimationFrame(() => { headingRef.current?.focus({ preventScroll: true }); headingRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" }); });
   }
@@ -199,6 +222,12 @@ export default function TranslationQuote() {
                   </div>
                   <div className={styles.reviewNote}><Calculator size={23}/><p>{t("reviewNote")}</p></div>
                 </>}
+                {step === 2 && demoEnabled && <>
+                  <button type="button" className={styles.sample} disabled={busy} onClick={checkRates}>{busy ? t("reading") : t("checkRates")}</button>
+                  <p className={styles.description}>{t("checkNotice")}</p>
+                  {failedCheck && <p role="alert">{t("checkFailed")}</p>}
+                  {comparison!==null && <p role="status" className={styles.reviewNote}>{t(comparison===quote.total ? "matchRate" : "differentRate")} {money(comparison)} {urgent && t("requestUrgent")}</p>}
+                </>}
                 {step === 3 && <>
                   <button type="button" className={styles.sample} onClick={() => { setEmail("demo@example.com"); }}>{t("fillSample")}</button>
                   <div className={styles.fields}>
@@ -208,8 +237,8 @@ export default function TranslationQuote() {
                   <label className={styles.confirm}><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/>{t("confirmDemo")}</label>
                 </>}
                 <div className={styles.actions}>
-                  {step > 0 ? <button type="button" className={styles.secondary} onClick={() => go(step - 1)}><ArrowLeft size={17}/>{t("previous")}</button> : <span/>}
-                  {step < 3 ? <button type="button" className={styles.primary} disabled={!ready} onClick={() => go(step + 1)}>{t("continue")}<ArrowRight size={18}/></button> : <button type="submit" className={styles.primary} disabled={!ready}>{t("simulate")}<ArrowRight size={18}/></button>}
+                  {step > 0 ? <button type="button" className={styles.secondary} disabled={busy} onClick={() => go(step - 1)}><ArrowLeft size={17}/>{t("previous")}</button> : <span/>}
+                  {step < 3 ? <button type="button" className={styles.primary} disabled={!ready || busy} onClick={() => go(step + 1)}>{t("continue")}<ArrowRight size={18}/></button> : <button type="submit" className={styles.primary} disabled={!ready}>{t("simulate")}<ArrowRight size={18}/></button>}
                 </div>
               </form>
               <aside className={styles.summary} aria-live="polite">
