@@ -14,6 +14,10 @@ test("eight independent fictional orders and accurate reference prices", () => {
   assert.equal(orderAmount(orders[0]),6000);
   assert.equal(orderAmount(orders[1]),32000);
   assert.equal(orderAmount(orders[3]),11000);
+  assert.equal(orderAmount(orders[6]),9600);
+  assert.equal(orders[0].provider,"Wise");
+  assert.equal(orders[1].provider,"Asaas");
+  assert.equal(orders[2].provider,"Wells Fargo");
   assert.equal(orderMode(orders[0]),"translation");
   assert.equal(orderMode(orders[1]),"apostille");
   assert.equal(orderMode(orders[3]),"both");
@@ -44,23 +48,32 @@ test("complete request lifecycle requires document review, confirmed quote and v
   assert.equal(order.stage,"delivered");
   assert.equal(availableActions(order).length,0);
 });
-test("urgent price unresolved prevents approval and payment", () => {
+test("urgent fee computed but delivery agreement required before approval and payment", () => {
   let order=applyAction(fresh(6),"start_review");
   order=changeDocument(order,0,"valid");
   assert.equal(reviewComplete(order),false);
   for (const action of ["confirm_quote","record_payment","verify_payment","start_work"]) assert.equal(applyAction(order,action),order);
   assert.equal(applyAction(order,"ask_customer").stage,"customer");
+  order=applyAction(order,"agree_urgent_delivery");
+  assert.equal(reviewComplete(order),true);
+  assert.equal(applyAction(order,"confirm_quote").stage,"confirmed");
 });
-test("physical original remains a review blocker; corrected docs must be reviewed again", () => {
+test("digital apostille is supported; physical-original cases must not proceed", () => {
   let order=fresh(1);
   assert.equal(applyAction(order,"confirm_quote"),order);
-  order=applyAction(order,"ask_customer");
-  order=applyAction(order,"review_again");
-  assert.equal(order.stage,"review");
-  assert.equal(order.documents[1].review,"pending");
+  assert.equal(applyAction(changeDocument(order,1,"valid"),"confirm_quote").stage,"confirmed");
+  order=changeDocument(order,1,"physical_unsupported");
+  assert.equal(changeDocument(order,1,"valid"),order);
   assert.equal(applyAction(order,"confirm_quote"),order);
-  order=changeDocument(order,1,"valid");
-  assert.equal(applyAction(order,"confirm_quote").stage,"confirmed");
+  order=applyAction(order,"ask_customer");
+  assert.equal(applyAction(order,"review_again"),order);
+  const noPayment=applyAction(order,"reject_payment");
+  assert.equal(applyAction(noPayment,"cancel").stage,"cancelled");
+  order=applyAction(order,"verify_payment");
+  order=applyAction(order,"request_refund");
+  assert.equal(order.payment,"refund_pending");
+  order=applyAction(order,"finish_refund");
+  assert.equal(applyAction(order,"cancel").stage,"cancelled");
 });
 test("paid unsuitable document requires separate simulated refund review before cancellation", () => {
   let order=fresh(2);
@@ -79,7 +92,7 @@ test("invalid document changes and actions cannot alter stages or histories", ()
   const received=fresh(0);
   assert.equal(changeDocument(received,0,"valid"),received);
   const review=applyAction(received,"start_review");
-  assert.equal(changeDocument(review,0,"original_required"),review);
+  assert.equal(changeDocument(review,0,"physical_unsupported"),review);
   assert.equal(changeDocument(review,99,"valid"),review);
   assert.equal(changeDocument(review,0,"invalid"),review);
   assert.equal(applyAction(review,"fake"),review);

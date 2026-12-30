@@ -5,7 +5,7 @@ const { getDemoQuote, maxFileBytes } = require("../.next/translation-demo-tests/
 const { inspectDocument } = require("../.next/translation-demo-tests/local-document.js");
 
 test("demo quote uses integer cents and the selected urgency", () => {
-  assert.deepEqual(getDemoQuote(3, "certified", true), { subtotal: 6000, surcharge: 0, total: 6000 });
+  assert.deepEqual(getDemoQuote(3, "certified", true), { subtotal: 6000, surcharge: 1200, total: 7200 });
   assert.equal(getDemoQuote(4, "standard", false).total, 8000);
 });
 
@@ -49,6 +49,7 @@ test("approved rates, deadlines and combined orders", () => {
   for (const c of ["EUR","USD","BRL"]) {
     const p = defaults(c);
     assert.equal(estimate(3,2,"sworn",false,p,1).total,c==="BRL"?76000:15000);
+    assert.equal(estimate(3,2,"sworn",true,p,1).total,c==="BRL"?88000:17400);
     assert.equal(estimate(3,2,null,true,p,2).total,c==="BRL"?32000:6000);
   }
   assert.deepEqual([29,30,31].map(n=>deadline("text",n,1)),["seven","ten","fifteen"]);

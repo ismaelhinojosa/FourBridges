@@ -30,16 +30,17 @@ export async function POST(request: Request) {
       length += value.length;
     }
     const input = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,length)));
-    if (!input || Object.keys(input).sort().join("|") !== "apostilles|currency|mode|pages|service|urgent") return reply(400);
-    const {currency,mode,pages,service,urgent,apostilles} = input;
+    if (!input || Object.keys(input).sort().join("|") !== "apostilleEligibility|apostilles|currency|mode|pages|service|urgent") return reply(400);
+    const {currency,mode,pages,service,urgent,apostilles,apostilleEligibility} = input;
     if (!currencies.includes(currency) || !["translate","both","apostille"].includes(mode)
       || typeof urgent !== "boolean" || !Array.isArray(pages) || !pages.length || pages.length > maxFiles
       || !pages.every((n: number)=>Number.isInteger(n) && n>=1 && n<=maxPagesPerFile)
       || !Number.isInteger(apostilles) || apostilles<0 || apostilles>pages.length
+      || (apostilles > 0 ? apostilleEligibility !== "digital" : apostilleEligibility !== null)
       || (mode==="translate" && apostilles!==0) || (mode==="both" && apostilles===0)
       || (mode==="apostille" ? service!==null || urgent || apostilles!==pages.length : !services.includes(service))) return reply(400);
     const result = estimate(pages.reduce((a:number,b:number)=>a+b,0),pages.length,service,urgent,defaults(currency),apostilles);
-    return reply(200,{currency,total:result.total,urgentPending:urgent,estimateOnly:true});
+    return reply(200,{currency,total:result.total,urgencyPercent: defaults(currency).urgencyPercent, surcharge: result.surcharge, urgentPending: false, urgentDeliveryPending: urgent, estimateOnly:true});
   } catch {
     return reply(400);
   } finally { reader.releaseLock(); }

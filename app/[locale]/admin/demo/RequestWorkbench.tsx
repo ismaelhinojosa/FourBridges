@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { adminPath, type AdminLocale } from "@/lib/admin/access-policy";
-import { applyAction, availableActions, changeDocument, hasReviewIssue, initialOrders, orderAmount, orderMode, payments, reviews, stages, type Action, type DemoOrder, type Payment, type Review, type Stage } from "@/lib/admin/demo-workflow";
+import { applyAction, availableActions, changeDocument, hasReviewIssue, unsupportedApostille, urgentDeliveryPending, initialOrders, orderAmount, orderMode, payments, reviews, stages, type Action, type DemoOrder, type Payment, type Review, type Stage } from "@/lib/admin/demo-workflow";
 import { copy } from "./copy";
 import Container from "@/components/ui/Container";
 import styles from "./workbench.module.css";
@@ -69,7 +69,7 @@ export default function RequestWorkbench({ locale }: {locale: AdminLocale}) {
           <div className={styles.amount}><span>{t.budget}</span><strong>{new Intl.NumberFormat(locale,{style:"currency",currency:selected.currency}).format(orderAmount(selected)/100)}</strong></div>
         </div>
         {(selected.urgent || hasReviewIssue(selected) || selected.payment === "refund_pending" || selected.payment === "refunded") && <div className={styles.warning}>
-          {selected.urgent && <p>{t.urgentDetail}</p>}{hasReviewIssue(selected) && <p>{t.issueHint}</p>}{(selected.payment==="refund_pending" || selected.payment==="refunded") && <p>{t.refundHint}</p>}
+          {selected.urgent && <p>{urgentDeliveryPending(selected) ? t.urgentDetail : t.urgentAgreed}</p>}{unsupportedApostille(selected) && <p>{t.physicalExcluded}</p>}{hasReviewIssue(selected) && <p>{t.issueHint}</p>}{(selected.payment==="refund_pending" || selected.payment==="refunded") && <p>{t.refundHint}</p>}
         </div>}
         <section className={styles.detailSection}>
           <h3>{t.details}</h3>
@@ -77,7 +77,7 @@ export default function RequestWorkbench({ locale }: {locale: AdminLocale}) {
             <div><dt>{t.received}</dt><dd>{new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(selected.received+"T12:00:00Z"))}</dd></div>
             <div><dt>{t.mode}</dt><dd>{t.modes[orderMode(selected)]}{selected.service ? " · "+t.services[selected.service] : ""}</dd></div>
             {selected.source && selected.target && <div><dt>{t.language}</dt><dd>{t.languages[selected.source]} → {t.languages[selected.target]}</dd></div>}
-            <div><dt>{t.method}</dt><dd>{t.methods[selected.method]}</dd></div>
+            <div><dt>{t.method}</dt><dd>{t.methods[selected.method]}</dd></div><div><dt>{t.provider}</dt><dd>{selected.provider}</dd></div>
           </dl>
           <p className={styles.helper}>{t.deliveryHint}</p>
         </section>
@@ -85,14 +85,14 @@ export default function RequestWorkbench({ locale }: {locale: AdminLocale}) {
           <h3>{t.documents}</h3><p className={styles.helper}>{t.reviewHint}</p>
           <div className={styles.documents}>{selected.documents.map((d,i)=><div className={styles.document} key={i}>
             <div className={styles.fileMark} aria-hidden="true"><svg width="20" height="24" viewBox="0 0 20 24" fill="none"><path d="M3 1h9l5 5v17H3zM12 1v6h5M6 12h8M6 16h8" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg></div>
-            <div className={styles.docName}><strong>{t.documentKinds[d.kind]}</strong><span>{d.pages} {t.pages}{d.apostille ? " · "+t.apostille : ""}</span>{d.physicalOriginal && <span className={styles.original}>{t.original}</span>}</div>
-            {selected.stage === "review" ? <select aria-label={t.documentKinds[d.kind]} value={d.review} onChange={e=>update(selected.id,o=>changeDocument(o,i,e.target.value as Review))}>{reviews.filter(r=>r!=="original_required"||d.apostille).map(r=><option key={r} value={r}>{t.reviews[r]}</option>)}</select> : <Status value={d.review} label={t.reviews[d.review]}/>}
+            <div className={styles.docName}><strong>{t.documentKinds[d.kind]}</strong><span>{d.pages} {t.pages}{d.apostille ? " · "+t.apostille : ""}</span></div>
+            {selected.stage === "review" && d.review !== "physical_unsupported" ? <select aria-label={t.documentKinds[d.kind]} value={d.review} onChange={e=>update(selected.id,o=>changeDocument(o,i,e.target.value as Review))}>{reviews.filter(r=>r!=="physical_unsupported"||d.apostille).map(r=><option key={r} value={r}>{t.reviews[r]}</option>)}</select> : <Status value={d.review} label={t.reviews[d.review]}/>}
           </div>)}</div>
           <p className={styles.helper}>{t.retention}</p>
         </section>
         <section className={styles.detailSection}>
           <h3>{t.payment}</h3>
-          <div className={styles.paymentLine}><span>{t.methods[selected.method]}</span><Status value={selected.payment} label={t.payments[selected.payment]}/></div>
+          <div className={styles.paymentLine}><span>{t.methods[selected.method]} · {selected.provider}</span><Status value={selected.payment} label={t.payments[selected.payment]}/></div>
           <p className={styles.helper}>{t.confirmedHint}</p>
         </section>
         <div className={styles.actionPanel} aria-live="polite">

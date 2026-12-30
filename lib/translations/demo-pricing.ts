@@ -13,6 +13,7 @@ export type DemoPricing = {
   urgencyPercent: number;
   enabledLanguages: Language[];
 };
+export const confirmedUrgencyPercent = 20;
 export const defaultPricing: DemoPricing = {
   rates: {
     standard: { cents: demoRates.standard, unit: "page" },
@@ -21,7 +22,7 @@ export const defaultPricing: DemoPricing = {
   },
   minimumCents: 0,
   apostille: 3000,
-  urgencyPercent: 0,
+  urgencyPercent: confirmedUrgencyPercent,
   enabledLanguages: [...availableLanguages],
 };
 export const maxFiles = 10;

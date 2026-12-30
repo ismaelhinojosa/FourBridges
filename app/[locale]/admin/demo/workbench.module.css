@@ -28,7 +28,7 @@
 .orderDesc{font-size:.77rem;color:var(--muted);line-height:1.3}
 .badges{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
 .status{display:inline-flex;align-items:center;max-width:100%;font-size:.72rem;line-height:1.3;font-weight:650;padding:.32rem .55rem;border-radius:6px;color:#535d6d;background:#eef0f4;overflow-wrap:anywhere}
-.status[data-status=review],.status[data-status=verification],.status[data-status=pending],.status[data-status=original_required],.status[data-status=customer],.status[data-status=refund_pending],.status[data-status=urgent],.status[data-status=unreadable]{color:#724b16;background:#fff1d7}
+.status[data-status=review],.status[data-status=verification],.status[data-status=pending],.status[data-status=physical_unsupported],.status[data-status=customer],.status[data-status=refund_pending],.status[data-status=urgent],.status[data-status=unreadable]{color:#724b16;background:#fff1d7}
 .status[data-status=paid],.status[data-status=delivered],.status[data-status=valid],.status[data-status=refunded]{color:#1f6349;background:#e2f4e9}
 .status[data-status=working],.status[data-status=ready],.status[data-status=confirmed]{color:#663689;background:#f0e3fa}
 .status[data-status=cancelled]{color:#62646d;background:#eeeef0}

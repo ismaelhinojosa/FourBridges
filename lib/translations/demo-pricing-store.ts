@@ -3,7 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { defaults, type Currency, parseDemoPricing, type DemoPricing } from "./demo-pricing";
 
-const key = "fourbridges:translation-demo:pricing:v2:";
+const key = "fourbridges:translation-demo:pricing:v3:";
 const eventName = "fourbridges:demo-pricing";
 export const demoEnabled = process.env.NEXT_PUBLIC_FOURBRIDGES_DEMO === "1";
 const empty = "";
