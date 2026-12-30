@@ -5,8 +5,8 @@ const { getDemoQuote, maxFileBytes } = require("../.next/translation-demo-tests/
 const { inspectDocument } = require("../.next/translation-demo-tests/local-document.js");
 
 test("demo quote uses integer cents and the selected urgency", () => {
-  assert.deepEqual(getDemoQuote(3, "certified", true), { subtotal: 10500, surcharge: 3150, total: 13650 });
-  assert.equal(getDemoQuote(4, "standard", false).total, 10000);
+  assert.deepEqual(getDemoQuote(3, "certified", true), { subtotal: 6000, surcharge: 0, total: 6000 });
+  assert.equal(getDemoQuote(4, "standard", false).total, 8000);
 });
 
 test("counts actual PDF pages and retains only metadata", async () => {
@@ -42,4 +42,20 @@ test("rejects malformed, unsafe and unavailable demo rates", () => {
     { rates: { ...defaultPricing.rates, standard: { cents: 0, unit: "page" } } },
     { rates: { ...defaultPricing.rates, standard: { cents: 500, unit: "word" } } },
   ]) assert.equal(parseDemoPricing({ ...defaultPricing, ...patch }), null);
+});
+
+test("approved rates, deadlines and combined orders", () => {
+  const {estimate, defaults, deadline} = require("../.next/translation-demo-tests/demo-pricing.js");
+  for (const c of ["EUR","USD","BRL"]) {
+    const p = defaults(c);
+    assert.equal(estimate(3,2,"sworn",false,p,1).total,c==="BRL"?76000:15000);
+    assert.equal(estimate(3,2,null,true,p,2).total,c==="BRL"?32000:6000);
+  }
+  assert.deepEqual([29,30,31].map(n=>deadline("text",n,1)),["seven","ten","fifteen"]);
+  assert.deepEqual([4,5].map(n=>deadline("civil",10,n)),["week","ten"]);
+});
+test("reject misleading names and prefixed content",async()=>{
+  for (const name of ["bad.pdf.exe","../bad.pdf","bad.pdf"]) {
+    await assert.rejects(inspectDocument(new File(["junk%PDF-1.7"],name)),{message:"format"});
+  }
 });

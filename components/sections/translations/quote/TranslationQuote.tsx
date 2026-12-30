@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileText, Languages, LockKeyhole, UploadCloud, X, Plus, Calculator, Clock3 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import Container from "@/components/ui/Container";
-import { calculateDemoQuote, services, maxFiles, type Service, type Language } from "@/lib/translations/demo-pricing";
+import { estimate, deadline, currencies, type Currency, services, maxFiles, type Service, type Language } from "@/lib/translations/demo-pricing";
 import { demoEnabled, useDemoPricing } from "@/lib/translations/demo-pricing-store";
 import { inspectDocument, type LocalDocument, type DocumentError } from "@/lib/translations/local-document";
 import styles from "./quote.module.css";
@@ -18,7 +18,12 @@ const demoDocs: LocalDocument[] = [
 export default function TranslationQuote() {
   const t = useTranslations("translationQuote");
   const locale = useLocale();
-  const pricing = useDemoPricing();
+  const [currency,setCurrency] = useState<Currency>("EUR");
+  const pricing = useDemoPricing(currency);
+  const [mode,setMode] = useState("translate");
+  const [selected,setSelected] = useState<string[]>([]);
+  const [category,setCategory] = useState("text");
+  const translating = mode !== "apostille";
   const [step, setStep] = useState(0);
   const [documents, setDocuments] = useState<LocalDocument[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -28,7 +33,7 @@ export default function TranslationQuote() {
   const [target, setTarget] = useState("");
   const [service, setService] = useState<Service>("standard");
   const [urgent, setUrgent] = useState(false);
-  const [name, setName] = useState("");
+  const [comments, setComments] = useState("");
   const [email, setEmail] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -38,10 +43,13 @@ export default function TranslationQuote() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const runningRef = useRef(false);
   const pages = documents.reduce((sum, d) => sum + d.pages, 0);
-  const quote = calculateDemoQuote(pages, documents.length, service, urgent, pricing);
-  const money = (cents: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);
-  const pairReady = !!source && !!target && source !== target && pricing.enabledLanguages.includes(source as Language) && pricing.enabledLanguages.includes(target as Language);
-  const ready = step === 0 ? documents.length > 0 && !busy : step === 1 ? pairReady : step === 2 ? pairReady && pages > 0 : pairReady && confirmed && !!name.trim() && !!email.trim();
+  const bytes = documents.reduce((n,d)=>n+d.size,0);
+  const marked = documents.filter(d=>mode==="apostille" || (mode==="both" && selected.includes(d.id)));
+  const quote = estimate(pages,documents.length,translating ? service : null,urgent,pricing,marked.length);
+  const eta = mode==="translate" && !urgent ? deadline(category,pages,documents.length) : "pending";
+  const money = (cents: number) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
+  const pairReady = !translating || ( !!source && !!target && source !== target && pricing.enabledLanguages.includes(source as Language) && pricing.enabledLanguages.includes(target as Language) && (mode!=="both" || marked.length>0));
+  const ready = step === 0 ? documents.length > 0 && !busy : step === 1 ? pairReady : step === 2 ? pairReady && pages > 0 : pairReady && confirmed && !!email.trim();
   const steps = ["documents", "translation", "quote", "request"] as const;
 
   async function addFiles(files: File[]) {
@@ -52,9 +60,12 @@ export default function TranslationQuote() {
     const available = maxFiles - documents.length;
     const next: LocalDocument[] = [];
     const failed: string[] = [];
-    if (files.length > available) failed.push(t("errors.limit", { max: maxFiles }));
+    
     try {
-      for (const file of files.slice(0, Math.max(0, available))) {
+      if (files.length > available || bytes + files.reduce((n,f)=>n+f.size,0) > 50*1024*1024) {
+        setErrors([t("formats")]); return;
+      }
+      for (const file of files) {
         try {
           next.push(await inspectDocument(file));
         } catch (error) {
@@ -90,14 +101,14 @@ export default function TranslationQuote() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ready || !pairReady || pages < 1 || step !== 3) return;
-    setSubmittedTotal(quote.total);
+    setSubmittedTotal(quote.total); setDocuments([]); setSelected([]);
     setReference("DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase());
-    setName(""); setEmail(""); setConfirmed(false); setFinished(true);
+    setComments(""); setEmail(""); setConfirmed(false); setFinished(true);
   }
 
   function reset() {
-    setDocuments([]); setErrors([]); setSource(""); setTarget(""); setService("standard"); setUrgent(false);
-    setName(""); setEmail(""); setConfirmed(false); setFinished(false); setReference(""); go(0);
+    setMode("translate"); setCategory("text"); setSelected([]); setDocuments([]); setErrors([]); setSource(""); setTarget(""); setService("standard"); setUrgent(false);
+    setComments(""); setEmail(""); setConfirmed(false); setFinished(false); setReference(""); go(0);
   }
 
   return (
@@ -119,7 +130,7 @@ export default function TranslationQuote() {
           <div className={styles.successCard} role="status">
             <CheckCircle2 size={54} strokeWidth={1.5}/><h2>{t("successTitle")}</h2><p>{t("successText")}</p>
             <div className={styles.reference}>{reference}</div>
-            <div className={styles.doneTotal}><span>{t("estimatedTotal")}</span><strong>{money(submittedTotal)}</strong></div>
+            <div className={styles.doneTotal}><span>{urgent && !pricing.urgencyPercent ? t("requestUrgent") : t("estimatedTotal")}</span><strong>{money(submittedTotal)}</strong></div>
             <button type="button" className={styles.primary} onClick={reset}>{t("newQuote")}</button>
           </div>
         ) : (
@@ -138,6 +149,10 @@ export default function TranslationQuote() {
                 <h2 tabIndex={-1} ref={headingRef}>{t(`headings.${steps[step]}`)}</h2>
                 <p className={styles.description}>{t(`descriptions.${steps[step]}`)}</p>
                 {step === 0 && <>
+                  <div className={styles.fields}>
+                    <label className={styles.field}>{t("serviceType")}<select value={mode} onChange={e=>{setMode(e.target.value);setUrgent(false)}}>{["translate","apostille","both"].map(m=><option key={m} value={m}>{t(m)}</option>)}</select></label>
+                    <label className={styles.field}>{t("currency")}<select value={currency} onChange={e=>{setCurrency(e.target.value as Currency);setSource("");setTarget("")}}>{currencies.map(c=><option key={c}>{c}</option>)}</select></label>
+                  </div>
                   <div className={`${styles.dropzone} ${drag ? styles.dragging : ""}`} onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
                     <UploadCloud size={38} strokeWidth={1.5}/>
                     <strong>{t("drop")}</strong>
@@ -145,7 +160,7 @@ export default function TranslationQuote() {
                     <input type="file" ref={inputRef} multiple accept=".pdf,.jpg,.jpeg,.png" className={styles.hiddenInput} onChange={onFileChange} aria-label={t("browse")} disabled={busy}/>
                     <button className={styles.primary} type="button" onClick={() => inputRef.current?.click()} disabled={busy || documents.length >= maxFiles}>{busy ? t("reading") : t("browse")}</button>
                   </div>
-                  <button type="button" className={styles.sample} disabled={busy || documents.length > maxFiles - 2 || documents.some(d => d.id.startsWith("demo-"))} onClick={() => setDocuments(current => [...current, ...demoDocs])}><Plus size={16}/>{t("useSamples")}</button>
+                  <button type="button" className={styles.sample} disabled={busy || bytes+121000>50*1024*1024 || documents.length > maxFiles - 2 || documents.some(d => d.id.startsWith("demo-"))} onClick={() => setDocuments(current => [...current, ...demoDocs])}><Plus size={16}/>{t("useSamples")}</button>
                   {errors.length > 0 && <ul className={styles.errors} role="alert">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
                   {documents.length > 0 && <ul className={styles.files}>{documents.map(doc => <li key={doc.id} className={styles.file}>
                     <div className={styles.fileIcon}><FileText size={22}/></div>
@@ -154,30 +169,40 @@ export default function TranslationQuote() {
                   </li>)}</ul>}
                 </>}
                 {step === 1 && <>
+                  {mode!=="translate" && <fieldset className={styles.services}>
+                    <legend>{t("apostille")} · {money(pricing.apostille)} {t("perDocument")}</legend>
+                    {documents.map(d=><label key={d.id} className={styles.languageOption}><input type="checkbox" disabled={!translating} checked={marked.includes(d)} onChange={e=>setSelected(e.target.checked?[...selected,d.id]:selected.filter(id=>id!==d.id))}/><span style={{overflowWrap:"anywhere"}}>{d.name}</span></label>)}
+                    <p className={styles.description}>{t("original")}</p>
+                  </fieldset>}
+                  {translating && <>
+                  <label className={styles.field}>{t("category")}<select value={category} onChange={e=>setCategory(e.target.value)}>{["text","civil","mixed"].map(k=><option key={k} value={k}>{t(k)}</option>)}</select></label>
                   <div className={styles.fields}>
                     <label className={styles.field}>{t("source")}<select value={source} onChange={e => setSource(e.target.value)}><option value="">{t("chooseLanguage")}</option>{pricing.enabledLanguages.map(lang => <option key={lang} value={lang}>{t(`languages.${lang}`)}</option>)}</select></label>
                     <label className={styles.field}>{t("target")}<select value={target} onChange={e => setTarget(e.target.value)}><option value="">{t("chooseLanguage")}</option>{pricing.enabledLanguages.map(lang => <option key={lang} value={lang} disabled={lang === source}>{t(`languages.${lang}`)}</option>)}</select></label>
                   </div>
-                  {source && target && !pairReady && <p className={styles.errors} role="alert">{t(source === target ? "errors.sameLanguage" : "errors.unavailableLanguage")}</p>}
+                  {source && target && (source===target || !pricing.enabledLanguages.includes(source as Language) || !pricing.enabledLanguages.includes(target as Language)) && <p className={styles.errors} role="alert">{t(source === target ? "errors.sameLanguage" : "errors.unavailableLanguage")}</p>}
                   <fieldset className={styles.services}>
                     <legend>{t("serviceType")}</legend>
                     {services.map(key => <label key={key} className={`${styles.service} ${service === key ? styles.selectedService : ""}`}><input type="radio" name="service" checked={key === service} onChange={() => setService(key)}/><div><strong>{t(`services.${key}.title`)}</strong><span>{t(`services.${key}.description`)}</span></div><b>{money(pricing.rates[key].cents)}<small>{t(pricing.rates[key].unit === "page" ? "perPage" : "perDocument")}</small></b></label>)}
                   </fieldset>
-                  <label className={styles.urgent}><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)}/><Clock3 size={20}/><span><strong>{t("urgent")}</strong><small>{t("urgentDescription", { percent: pricing.urgencyPercent })}</small></span></label>
+                  <label className={styles.urgent}><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)}/><Clock3 size={20}/><span><strong>{t("urgent")}</strong><small>{pricing.urgencyPercent ? t("urgentDescription", { percent: pricing.urgencyPercent }) : t("requestUrgent")}</small></span></label>
+                  </>}
                 </>}
                 {step === 2 && <>
                   <div className={styles.review}>
                     <div><span>{t("documents")}</span><strong>{documents.length} · {t("pageCount", { count: pages })}</strong></div>
-                    <div><span>{t("source")}</span><strong>{source && t(`languages.${source}`)}</strong></div>
+                    <div><span>{t("serviceType")}</span><strong>{t(mode)}</strong></div>
+                    {marked.length>0 && <div><span>{t("apostille")}</span><strong>{marked.map(d=>d.name).join(", ")}</strong></div>}
+                    {translating && <><div><span>{t("source")}</span><strong>{source && t(`languages.${source}`)}</strong></div>
                     <div><span>{t("target")}</span><strong>{target && t(`languages.${target}`)}</strong></div>
-                    <div><span>{t("serviceType")}</span><strong>{t(`services.${service}.title`)}</strong></div>
+                    <div><span>{t("serviceType")}</span><strong>{t(`services.${service}.title`)}</strong></div></>}
                   </div>
                   <div className={styles.reviewNote}><Calculator size={23}/><p>{t("reviewNote")}</p></div>
                 </>}
                 {step === 3 && <>
-                  <button type="button" className={styles.sample} onClick={() => { setName("Demo Client"); setEmail("demo@example.com"); }}>{t("fillSample")}</button>
+                  <button type="button" className={styles.sample} onClick={() => { setEmail("demo@example.com"); }}>{t("fillSample")}</button>
                   <div className={styles.fields}>
-                    <label className={styles.field}>{t("name")}<input type="text" maxLength={100} value={name} onChange={e => setName(e.target.value)} placeholder="Demo Client" required autoComplete="off"/></label>
+                    <label className={styles.field}>{t("comments")}<textarea rows={3} maxLength={1000} value={comments} onChange={e=>setComments(e.target.value)} autoComplete="off"/></label>
                     <label className={styles.field}>{t("email")}<input type="email" maxLength={150} value={email} onChange={e => setEmail(e.target.value)} placeholder="demo@example.com" required autoComplete="off"/></label>
                   </div>
                   <label className={styles.confirm}><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/>{t("confirmDemo")}</label>
@@ -192,12 +217,14 @@ export default function TranslationQuote() {
                 <dl>
                   <div><dt>{t("documents")}</dt><dd>{documents.length}</dd></div>
                   <div><dt>{t("pages")}</dt><dd>{pages}</dd></div>
-                  {pairReady && <div><dt>{t("translation")}</dt><dd>{t(`languages.${source}`)} → {t(`languages.${target}`)}</dd></div>}
-                  <div><dt>{t("basePrice")}</dt><dd>{pairReady ? money(quote.base) : "—"}</dd></div>
+                  {translating && pairReady && <div><dt>{t("translation")}</dt><dd>{t(`languages.${source}`)} → {t(`languages.${target}`)}</dd></div>}
+                  {translating && <div><dt>{t("basePrice")}</dt><dd>{pairReady ? money(quote.base) : "—"}</dd></div>}
+                  {marked.length>0 && <div><dt>{t("apostille")} × {marked.length}</dt><dd>{money(quote.apostilles)}</dd></div>}
+                  {pairReady && pages>0 && <div><dt>{t("delivery")}</dt><dd>{t(eta)}</dd></div>}
                   {pairReady && quote.minimumAdjustment > 0 && <div><dt>{t("minimumAdjustment")}</dt><dd>{money(quote.minimumAdjustment)}</dd></div>}
-                  {urgent && pairReady && <div><dt>{t("urgent")}</dt><dd>{money(quote.surcharge)}</dd></div>}
+                  {urgent && pairReady && <div><dt>{t("urgent")}</dt><dd>{pricing.urgencyPercent ? money(quote.surcharge) : t("pending")}</dd></div>}
                 </dl>
-                <div className={styles.total}><span>{t("estimatedTotal")}</span><strong>{pairReady && pages > 0 ? money(quote.total) : "—"}</strong><small>{t("demoRate")}</small></div>
+                <div className={styles.total}><span>{t("estimatedTotal")}</span><strong>{pairReady && pages > 0 ? money(quote.total) : "—"}</strong><small>{urgent && !pricing.urgencyPercent ? t("requestUrgent") : t("demoRate")}</small></div>
                 <div className={styles.privacy}><LockKeyhole size={18}/><span>{t("localOnly")}</span></div>
               </aside>
             </div>

@@ -1,20 +1,20 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { defaultPricing, parseDemoPricing, type DemoPricing } from "./demo-pricing";
+import { defaults, type Currency, parseDemoPricing, type DemoPricing } from "./demo-pricing";
 
-const key = "fourbridges:translation-demo:pricing:v1";
+const key = "fourbridges:translation-demo:pricing:v2:";
 const eventName = "fourbridges:demo-pricing";
 export const demoEnabled = process.env.NEXT_PUBLIC_FOURBRIDGES_DEMO === "1";
 const empty = "";
 
-function snapshot() {
+function snapshot(currency: Currency) {
   if (!demoEnabled) return empty;
-  try { return localStorage.getItem(key) ?? empty; }
+  try { return localStorage.getItem(key + currency) ?? empty; }
   catch { return empty; }
 }
 function subscribe(notify: () => void) {
-  function handle(event: StorageEvent) { if (event.key === key || event.key === null) notify(); }
+  function handle(event: StorageEvent) { if (event.key?.startsWith(key) || event.key === null) notify(); }
   window.addEventListener("storage", handle);
   window.addEventListener(eventName, notify);
   return () => {
@@ -22,18 +22,18 @@ function subscribe(notify: () => void) {
     window.removeEventListener(eventName, notify);
   };
 }
-export function useDemoPricing(): DemoPricing {
-  const raw = useSyncExternalStore(subscribe, snapshot, () => empty);
+export function useDemoPricing(currency: Currency): DemoPricing {
+  const raw = useSyncExternalStore(subscribe, () => snapshot(currency), () => empty);
   return useMemo(() => {
-    try { return parseDemoPricing(JSON.parse(raw)) ?? defaultPricing; }
-    catch { return defaultPricing; }
-  }, [raw]);
+    try { return parseDemoPricing(JSON.parse(raw)) ?? defaults(currency); }
+    catch { return defaults(currency); }
+  }, [raw, currency]);
 }
-export function saveDemoPricing(pricing: DemoPricing): boolean {
+export function saveDemoPricing(pricing: DemoPricing, currency: Currency): boolean {
   const valid = parseDemoPricing(pricing);
   if (!demoEnabled || !valid) return false;
   try {
-    localStorage.setItem(key, JSON.stringify(valid));
+    localStorage.setItem(key + currency, JSON.stringify(valid));
     window.dispatchEvent(new Event(eventName));
     return true;
   } catch { return false; }
