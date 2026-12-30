@@ -72,7 +72,7 @@ function PricingEditor({ saved, hydrated, currency, switchTo }: { currency: Curr
   return <section className={styles.root}><Container>
     <Link className={styles.backLink} href="/services/translations/quote"><ArrowLeft size={17}/>{a("back")}</Link>
     <div className={styles.hero}><div><div className={styles.kicker}><Settings2 size={18}/>{a("eyebrow")}</div><h1>{a("title")}</h1><p>{a("subtitle")}</p></div><div className={styles.heroIcon} aria-hidden="true"><Settings2 size={40} strokeWidth={1.5}/></div></div>
-    <div className={styles.demoNotice}><LockKeyhole size={19}/><span><strong>{t("demoLabel")}</strong> {a("notice")}</span></div>
+    <div className={styles.demoNotice}><LockKeyhole size={19}/><span><strong>{t("demoLabel")}</strong> {a("notice")} <Link href="/admin" style={{ textDecoration: "underline", fontWeight: 600 }}>{locale === "es" ? "Acceso privado con Google" : locale === "pt" ? "Acesso privado com Google" : "Private Google sign-in"} →</Link></span></div>
     <div className={styles.layout}>
       <form className={styles.panel} onSubmit={save} inert={!hydrated}>
         <label className={styles.field}>{t("currency")}<select value={currency} onChange={e=>{if(!dirty || window.confirm(t("discard"))) switchTo(e.target.value as Currency)}}>{currencies.map(c=><option key={c}>{c}</option>)}</select></label>

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:translation-demo": "tsc --skipLibCheck --target es2022 --module commonjs --moduleResolution node --outDir .next/translation-demo-tests lib/translations/demo-pricing.ts lib/translations/local-document.ts && node --test tests/translation-demo.test.cjs"
+    "test:translation-demo": "tsc --skipLibCheck --target es2022 --module commonjs --moduleResolution node --outDir .next/translation-demo-tests lib/translations/demo-pricing.ts lib/translations/local-document.ts && node --test tests/translation-demo.test.cjs",
+    "test:admin": "tsc --skipLibCheck --target es2022 --module node16 --moduleResolution node16 --types node --outDir .next/admin-tests lib/admin/access-policy.ts && node --test tests/admin-access.test.cjs"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.1",
@@ -15,6 +16,7 @@
     "@sanity/image-url": "^2.1.1",
     "@sanity/vision": "^5.31.2",
     "@vercel/analytics": "^2.0.1",
+    "better-auth": "1.7.32",
     "clsx": "^2.1.1",
     "country-flag-icons": "^1.6.20",
     "embla-carousel-autoplay": "^8.6.0",
