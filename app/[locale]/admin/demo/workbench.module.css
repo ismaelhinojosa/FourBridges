@@ -70,3 +70,41 @@
 @media(max-width:560px){.root{padding:1.25rem 0 3rem}.hero{align-items:flex-start;flex-direction:column;gap:1rem}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.stat{padding:.75rem;min-height:72px}.stat strong{font-size:1.5rem}.orders{grid-template-columns:1fr}.detailHeader{align-items:flex-start}.amount{text-align:left}.document{grid-template-columns:28px minmax(0,1fr);gap:.5rem}.document select,.document .status{grid-column:2;justify-self:start;max-width:100%}.filterGrid{grid-template-columns:1fr}.facts{grid-template-columns:1fr}.nav{font-size:.79rem}.actionPanel button{width:100%;border-radius:10px}}
 
 @media(max-width:850px){.orders{max-height:370px;overflow-y:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin}}
+
+/* Each record's operational steps, independently of its payment. */
+.compactProgress{display:flex;align-items:center;gap:.55rem;width:100%;margin-top:.25rem}
+.compactTrack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;flex:1}
+.compactTrack>span{display:block;height:5px;border-radius:4px;background:#e7e4eb}
+.compactTrack>span[data-phase=completed]{background:#8c69af}
+.compactTrack>span[data-phase=active]{background:#c77ef7;outline:1px solid #9255b7}
+.compactTrack>span[data-phase=paused]{background:#e2a543}
+.compactTrack>span[data-phase=stopped]{background:#c87b83}
+.compactCount{font-size:.68rem;line-height:1;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.progressSection{margin-top:1.05rem;border:1px solid #e8e1ee;background:#fcfaff;border-radius:13px;padding:1rem .85rem .75rem;min-width:0}
+.progressHeading{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin:0 .15rem 1rem}
+.progressHeading h3{margin:0;font-size:.95rem;font-weight:700;color:var(--ink)}
+.progressHeading>span{font-size:.75rem;font-weight:650;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.progressTrack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0;list-style:none;min-width:0;isolation:isolate}
+.progressStep{position:relative;display:grid;justify-items:center;align-content:start;text-align:center;gap:.45rem;min-width:0}
+.progressStep:not(:last-child)::after{content:"";position:absolute;height:2px;background:#e4deea;top:15px;left:50%;width:100%;z-index:-1}
+.progressStep[data-phase=completed]::after{background:#a98bc4}
+.progressMarker{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1.5px solid #ded9e5;background:#f9f8fb;color:#6b7482;font-size:.72rem;font-weight:750;box-sizing:border-box}
+.progressStep[data-phase=completed] .progressMarker{background:#77539a;border-color:#77539a;color:white}
+.progressStep[data-phase=active] .progressMarker{background:#c77ef7;border-color:#9254b8;color:#262d38;box-shadow:0 0 0 4px #f0defa}
+.progressStep[data-phase=paused] .progressMarker{background:#fff0d4;border-color:#c08a2b;color:#80501e;box-shadow:0 0 0 4px #fff3da}
+.progressStep[data-phase=stopped] .progressMarker{background:#fbe9eb;border-color:#bf6b76;color:#963742;box-shadow:0 0 0 4px #f8e6e8}
+.progressMobileLabel{display:none}
+.progressLabel,.progressMobileLabel{font-size:.68rem;line-height:1.25;color:#6a7382;max-width:100%;padding:0 2px;overflow-wrap:break-word}
+.progressStep[data-phase=completed] :is(.progressLabel,.progressMobileLabel){color:#684785;font-weight:650}
+.progressStep[data-phase=active] :is(.progressLabel,.progressMobileLabel){color:#363f4f;font-weight:750}
+.progressStep[data-phase=paused] :is(.progressLabel,.progressMobileLabel){color:#80501e;font-weight:750}
+.progressStep[data-phase=stopped] :is(.progressLabel,.progressMobileLabel){color:#963742;font-weight:750}
+.progressCurrent{margin-top:.8rem;padding:.65rem .15rem 0;border-top:1px solid #eee8f2;display:flex;gap:.45rem;align-items:center;font-size:.78rem;color:#684785;font-weight:650}
+.currentDot{width:8px;height:8px;border-radius:50%;background:#c77ef7;flex:none}
+.progressCurrent[data-phase=completed]{color:#684785}.progressCurrent[data-phase=completed] .currentDot{background:#77539a}
+.progressCurrent[data-phase=paused]{color:#80501e}.progressCurrent[data-phase=paused] .currentDot{background:#e2a543}
+.progressCurrent[data-phase=stopped]{color:#963742}.progressCurrent[data-phase=stopped] .currentDot{background:#c87b83}
+@media(max-width:1100px) and (min-width:851px){.progressMobileLabel{display:none}
+.progressLabel,.progressMobileLabel{font-size:.62rem}.progressSection{padding-inline:.5rem}}
+@media(max-width:480px){.progressSection{padding:.8rem .55rem .65rem}.progressMarker{width:28px;height:28px}.progressStep:not(:last-child)::after{top:13px}.progressLabel{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.progressMobileLabel{display:block;font-size:.57rem;line-height:1.15;padding:0 1px}.progressHeading{margin-bottom:.8rem}.progressHeading h3{font-size:.88rem}}

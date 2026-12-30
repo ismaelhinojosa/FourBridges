@@ -98,3 +98,38 @@ test("invalid document changes and actions cannot alter stages or histories", ()
   assert.equal(applyAction(review,"fake"),review);
   assert.equal(fresh(0).stage,"received");
 });
+
+test("milestone rail maps all operational stages independently of payment status", () => {
+  const {requestProgress, progressMilestones} = require("../.next/admin-workflow-tests/admin/demo-workflow.js");
+  assert.deepEqual(progressMilestones,["received","review","confirmed","working","ready","delivered"]);
+  const orders = initialOrders();
+  assert.deepEqual(orders.map(o=>requestProgress(o).index),[0,1,1,2,3,4,0,5]);
+  assert.deepEqual(requestProgress(orders[2]).steps.map(s=>s.phase),["completed","paused","pending","pending","pending","pending"]);
+  assert.deepEqual(requestProgress(orders[7]).steps.map(s=>s.phase),Array(6).fill("completed"));
+  const review = applyAction(fresh(0),"start_review");
+  const payment = applyAction(applyAction(review,"record_payment"),"verify_payment");
+  assert.deepEqual(requestProgress(payment),requestProgress(review));
+  let order=changeDocument(changeDocument(payment,0,"valid"),1,"valid");
+  order=applyAction(order,"confirm_quote");
+  assert.equal(requestProgress(order).index,2);
+  order=applyAction(order,"start_work");
+  assert.equal(requestProgress(order).index,3);
+  order=applyAction(order,"mark_ready");
+  assert.equal(requestProgress(order).index,4);
+  assert.deepEqual(requestProgress(applyAction(order,"deliver")).steps.map(s=>s.phase),Array(6).fill("completed"));
+});
+test("cancellation preserves the last operational milestone; customer and refunds do not imply delivery", () => {
+  const {requestProgress} = require("../.next/admin-workflow-tests/admin/demo-workflow.js");
+  let order=applyAction(fresh(0),"cancel");
+  assert.deepEqual(requestProgress(order).steps.map(s=>s.phase),["stopped","pending","pending","pending","pending","pending"]);
+  order=fresh(2);
+  const refund=applyAction(order,"request_refund");
+  assert.deepEqual(requestProgress(refund),requestProgress(order));
+  const finished=applyAction(refund,"finish_refund");
+  assert.deepEqual(requestProgress(finished),requestProgress(order));
+  const cancelled=applyAction(finished,"cancel");
+  assert.deepEqual(requestProgress(cancelled).steps.map(s=>s.phase),["completed","stopped","pending","pending","pending","pending"]);
+  const review=applyAction(fresh(0),"start_review");
+  const confirmed=applyAction(changeDocument(changeDocument(review,0,"valid"),1,"valid"),"confirm_quote");
+  assert.deepEqual(requestProgress(applyAction(confirmed,"cancel")).steps.map(s=>s.phase),["completed","completed","stopped","pending","pending","pending"]);
+});

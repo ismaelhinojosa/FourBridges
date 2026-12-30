@@ -1,13 +1,43 @@
 "use client";
 import { useRef, useState } from "react";
 import { adminPath, type AdminLocale } from "@/lib/admin/access-policy";
-import { applyAction, availableActions, changeDocument, hasReviewIssue, unsupportedApostille, urgentDeliveryPending, initialOrders, orderAmount, orderMode, payments, reviews, stages, type Action, type DemoOrder, type Payment, type Review, type Stage } from "@/lib/admin/demo-workflow";
+import { applyAction, availableActions, changeDocument, hasReviewIssue, unsupportedApostille, urgentDeliveryPending, initialOrders, orderAmount, orderMode, requestProgress, payments, reviews, stages, type Action, type DemoOrder, type Payment, type Review, type Stage } from "@/lib/admin/demo-workflow";
 import { copy } from "./copy";
 import Container from "@/components/ui/Container";
 import styles from "./workbench.module.css";
 
 function Status({value, label}: {value: string; label: string}) {
   return <span className={styles.status} data-status={value}>{label}</span>;
+}
+function CompactProgress({order}: {order: DemoOrder}) {
+  const progress = requestProgress(order);
+  return <span className={styles.compactProgress} aria-hidden="true">
+    <span className={styles.compactTrack}>{progress.steps.map(step=><span key={step.key} data-phase={step.phase}/>)}</span>
+    <span className={styles.compactCount}>{progress.index+1}/{progress.total}</span>
+  </span>;
+}
+function RequestProgress({order, locale}: {order: DemoOrder; locale: AdminLocale}) {
+  const t = copy[locale].progress;
+  const progress = requestProgress(order);
+  const currentLabel = t.labels[progress.current];
+  const summary = order.stage === "cancelled" ? t.stoppedAt + " " + currentLabel
+    : order.stage === "customer" ? t.pausedAt + " " + currentLabel
+    : copy[locale].stages[order.stage];
+  return <section className={styles.progressSection} aria-label={t.title}>
+    <div className={styles.progressHeading}><h3>{t.title}</h3><span>{t.step} {progress.index+1} {t.of} {progress.total}</span></div>
+    <ol className={styles.progressTrack} aria-label={summary}>
+      {progress.steps.map((step,i)=><li className={styles.progressStep} key={step.key} data-phase={step.phase} aria-current={step.key===progress.current ? "step" : undefined}>
+        <span className={styles.progressMarker} aria-hidden="true">
+          {step.phase==="completed" ? <svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="m3.3 8.3 3.1 3.1 6.3-6.3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg> : step.phase==="paused" ? <svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M6 4v8M10 4v8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg> : step.phase==="stopped" ? <svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg> : i+1}
+        </span>
+        <span className={styles.progressLabel}>{t.labels[step.key]}</span>
+        <span className={styles.progressMobileLabel} aria-hidden="true">{t.mobileLabels[step.key]}</span>
+      </li>)}
+    </ol>
+    <div className={styles.progressCurrent} data-phase={progress.steps[progress.index].phase} aria-live="polite">
+      <span className={styles.currentDot} aria-hidden="true"></span>{summary}
+    </div>
+  </section>;
 }
 const primaryActions: ReadonlySet<Action> = new Set(["start_review", "ask_customer", "review_again", "confirm_quote", "start_work", "mark_ready", "deliver"]);
 
@@ -59,6 +89,7 @@ export default function RequestWorkbench({ locale }: {locale: AdminLocale}) {
             <span className={styles.orderTop}><strong>{order.id}</strong><span>{new Intl.NumberFormat(locale,{style:"currency",currency:order.currency}).format(orderAmount(order)/100)}</span></span>
             <span className={styles.orderDesc}>{t.modes[orderMode(order)]}{order.service ? " · "+t.services[order.service] : ""}{order.urgent ? " · "+t.urgent : ""}</span>
             <span className={styles.badges}><Status value={order.stage} label={t.stages[order.stage]} /><Status value={order.payment} label={t.payments[order.payment]}/></span>
+            <CompactProgress order={order}/>
           </button>)}
           {!visible.length && <p className={styles.empty}>{t.noResults}</p>}
         </div>
@@ -68,6 +99,7 @@ export default function RequestWorkbench({ locale }: {locale: AdminLocale}) {
           <div><p>{t.request}</p><h2>{selected.id}</h2><div className={styles.badges}><Status value={selected.stage} label={t.stages[selected.stage]}/><Status value={selected.payment} label={t.payments[selected.payment]}/>{selected.urgent&&<Status value="urgent" label={t.urgent}/>}</div></div>
           <div className={styles.amount}><span>{t.budget}</span><strong>{new Intl.NumberFormat(locale,{style:"currency",currency:selected.currency}).format(orderAmount(selected)/100)}</strong></div>
         </div>
+        <RequestProgress order={selected} locale={locale}/>
         {(selected.urgent || hasReviewIssue(selected) || selected.payment === "refund_pending" || selected.payment === "refunded") && <div className={styles.warning}>
           {selected.urgent && <p>{urgentDeliveryPending(selected) ? t.urgentDetail : t.urgentAgreed}</p>}{unsupportedApostille(selected) && <p>{t.physicalExcluded}</p>}{hasReviewIssue(selected) && <p>{t.issueHint}</p>}{(selected.payment==="refund_pending" || selected.payment==="refunded") && <p>{t.refundHint}</p>}
         </div>}

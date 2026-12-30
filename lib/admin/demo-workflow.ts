@@ -101,6 +101,30 @@ export function applyAction(order: DemoOrder, action: Action): DemoOrder {
   }
   return next;
 }
+// Operational milestones are distinct from payment state and the chronological activity log.
+export const progressMilestones = ["received", "review", "confirmed", "working", "ready", "delivered"] as const;
+export type ProgressMilestone = typeof progressMilestones[number];
+export type ProgressPhase = "completed" | "active" | "paused" | "stopped" | "pending";
+const milestoneEvents: Partial<Record<Event, ProgressMilestone>> = {
+  created: "received", start_review: "review", ask_customer: "review", review_again: "review",
+  confirm_quote: "confirmed", start_work: "working", mark_ready: "ready", deliver: "delivered",
+};
+export function requestProgress(order: Pick<DemoOrder, "stage" | "events">) {
+  // For a cancellation, keep the last operational milestone instead of appearing delivered.
+  const current: ProgressMilestone = order.stage === "cancelled"
+    ? order.events.reduce<ProgressMilestone>((last, event) => milestoneEvents[event] ?? last, "received")
+    : order.stage === "customer" ? "review" : order.stage;
+  const index = progressMilestones.indexOf(current);
+  const steps = progressMilestones.map((key, i) => {
+    const phase: ProgressPhase = i < index ? "completed" : i > index ? "pending"
+      : order.stage === "cancelled" ? "stopped"
+      : order.stage === "customer" ? "paused"
+      : order.stage === "delivered" ? "completed" : "active";
+    return { key, phase };
+  });
+  return { current, index, total: steps.length, steps };
+}
+
 export function demoWorkflowEnabled(env: NodeJS.ProcessEnv) {
   return env.NEXT_PUBLIC_FOURBRIDGES_DEMO === "1" && env.VERCEL_ENV !== "production";
 }

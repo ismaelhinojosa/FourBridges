@@ -25,6 +25,7 @@ This is a non-production prototype. Use only the built-in sample files and ficti
 - [ ] FB-DEMO-004: combined translation and apostille.
 - [ ] FB-DEMO-007: urgent fee included; simulate confirming turnaround with the customer before confirming quote/payment.
 - [ ] Review provider labels (Wise, Asaas, Wells Fargo), activity history, mobile display and reset/reload behavior.
+- [ ] Compare the compact six-stage markers in every request card with the detailed horizontal tracker. Verify that progress updates on workflow actions, payment changes do not advance operational milestones, on-hold/cancelled requests stop at the right stage, and delivered requests show all milestones completed.
 
 ## Not ready for live use
 Google OAuth credentials/MFA, real requests, database, emails, file storage/scanning, payment integration/automatic reconciliation, retention/deletion, and dependency/security remediation remain pending. Urgent turnaround and whether the apostille's 7 days are business or calendar days need confirmation.
